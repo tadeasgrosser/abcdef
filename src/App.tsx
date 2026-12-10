@@ -79,7 +79,6 @@ export default function App() {
             <h1 className="bg-gradient-to-r from-cyan-300 to-fuchsia-400 bg-clip-text text-xl font-black uppercase tracking-[0.2em] text-transparent">
               PyBug Arena
             </h1>
-            {entry === 'app' && <Chip tone="cyan">{state.roomCode}</Chip>}
             {entry === 'app' && <Chip tone="slate">{stageLabel(state)}</Chip>}
           </div>
           {entry === 'app' && (
