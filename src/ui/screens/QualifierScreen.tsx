@@ -1,6 +1,7 @@
 import type { GameConnection } from '../../engine/transport/GameConnection'
 import type { TournamentState } from '../../engine/types'
 import { SNIPPETS } from '../../config/snippets'
+import { categoryLabel } from '../../engine/categories'
 import { SnippetCode } from '../components/SnippetCode'
 import { Chip, Panel, SectionTitle, TimerBar } from '../components/ui'
 import { fmtSec, myRoundResult, name } from '../lib'
@@ -33,7 +34,7 @@ export function QualifierScreen({
                 Round {round.index + 1}/{state.config.qualifierRounds}
               </Chip>
             )}
-            <Chip tone="magenta">{snippet.topic}</Chip>
+            <Chip tone="magenta">{categoryLabel(snippet.category)}</Chip>
             <Chip tone="slate">{'★'.repeat(snippet.difficulty)}</Chip>
           </div>
           <span

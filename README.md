@@ -52,29 +52,48 @@ npm run smoke
 Runs five full tournaments (even/odd player counts, bots-only, with-human) and
 asserts each reaches a champion.
 
-## Add Python bug snippets
+## Bug snippets & categories
 
-All snippets live in one config file: [`src/config/snippets.ts`](src/config/snippets.ts).
-The entries currently there are **disposable placeholders**
-([`src/config/snippets.examples.ts`](src/config/snippets.examples.ts)) — delete
-the spread and paste the real ones. Each entry:
+The game ships with **100 real faulty Python snippets** split into 5
+categories of 20, one file per category in
+[`src/config/snippets/`](src/config/snippets/):
+
+| File | Category | Difficulty | Snippet ids |
+| --- | --- | --- | --- |
+| [`syntax.ts`](src/config/snippets/syntax.ts) | Syntax | 1 | `syn-01` … `syn-20` |
+| [`conditionals.ts`](src/config/snippets/conditionals.ts) | If / Elif / Else | 2 | `con-21` … `con-40` |
+| [`whileLoops.ts`](src/config/snippets/whileLoops.ts) | While Loops | 2 | `whl-41` … `whl-60` |
+| [`variables.ts`](src/config/snippets/variables.ts) | Wrong Variables | 2 | `var-61` … `var-80` |
+| [`math.ts`](src/config/snippets/math.ts) | Math | 3 | `mat-81` … `mat-100` |
+
+**Teacher category picker:** in the **Host** tab lobby there is a row of
+toggle chips (Syntax, If / Elif / Else, While Loops, Wrong Variables, Math).
+Turn categories on/off freely — at least one must stay active — and the
+qualifier, duels and final only draw from the selected ones. Default: all 5.
+The picker locks once the qualifier starts.
+
+Each entry:
 
 ```ts
 {
-  id: 'ex-while-1',            // unique
-  title: 'Countdown',
-  topic: 'while',              // 'int'|'float'|'str'|'bool'|'operators'|'if'|'for'|'while'
-  difficulty: 1,               // 1–3; qualifier ramps 1→3 over its 5 rounds
-  code: 'count = 3\nwhile count > 0:\n    print(count)',
-  bugLine: 2,                  // 0-based buggy line
-  bugMatch: 'count',           // exact token text that is the bug (single token)
+  id: 'whl-41',                // unique
+  title: "'cislo' never changes",
+  category: 'while',           // 'syntax'|'conditionals'|'while'|'variables'|'math'
+  difficulty: 2,               // 1–3; qualifier ramps 1→3 over its 5 rounds
+  code: 'cislo = 1\nwhile cislo <= 5:\n    print(cislo)',
+  bugLine: 1,                  // 0-based buggy line
+  bugMatch: 'cislo',           // exact token text that is the bug (single token)
   bugOccurrence: 0,            // optional nth occurrence of bugMatch on the line
   explanation: '...',          // shown to everyone after the round
 }
 ```
 
-Snippets are shared by the qualifier, duels and the final; none repeat within
-a tournament until the pool runs dry.
+To edit or add snippets, change the matching category file (or add a new one
+and spread it in [`src/config/snippets/index.ts`](src/config/snippets/index.ts)).
+`npm run smoke` validates all snippets: unique ids, `bugLine` in range, and
+every `bugMatch` resolving to a real clickable token. Snippets are shared by
+the qualifier, duels and the final; none repeat within a tournament until the
+pool runs dry.
 
 ## Architecture
 
@@ -94,7 +113,14 @@ src/
       bots.ts        # bot skills and click scheduling
     transport/
       GameConnection.ts  # the ONLY interface the UI talks to
-  config/snippets.ts # snippet pool (single source of truth)
+  config/
+    snippets/          # snippet pool (single source of truth)
+      index.ts         # combines all category files into SNIPPETS
+      syntax.ts        # 20 syntax bugs (difficulty 1)
+      conditionals.ts  # 20 if/elif/else bugs (difficulty 2)
+      whileLoops.ts    # 20 while-loop bugs (difficulty 2)
+      variables.ts     # 20 wrong-variable bugs (difficulty 2)
+      math.ts          # 20 math bugs (difficulty 3)
   ui/                # React components + screens (consume GameConnection only)
 ```
 

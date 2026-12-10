@@ -1,5 +1,6 @@
 import type { TournamentState } from '../../engine/types'
 import { SNIPPETS } from '../../config/snippets'
+import { categoryLabel } from '../../engine/categories'
 import { SnippetCode } from '../components/SnippetCode'
 import { Chip, Panel, SectionTitle } from '../components/ui'
 import { fmtSec, name } from '../lib'
@@ -22,7 +23,7 @@ export function RoundFeedbackScreen({ state }: { state: TournamentState }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Chip tone="rose">Bug revealed</Chip>
-            <Chip tone="magenta">{snippet.topic}</Chip>
+            <Chip tone="magenta">{categoryLabel(snippet.category)}</Chip>
           </div>
           <span className="text-xs text-slate-400">
             {waitingForHost

@@ -1,6 +1,6 @@
-import type { PlayerId, Snippet, TournamentState } from '../types'
+import type { PlayerId, Snippet, SnippetCategory, TournamentState } from '../types'
 import { HostEngine } from '../host/HostEngine'
-import { EXAMPLE_SNIPPETS } from '../../config/snippets'
+import { SNIPPETS } from '../../config/snippets'
 
 export type JoinResult =
   | { ok: true; playerId: PlayerId }
@@ -10,6 +10,7 @@ export interface HostActions {
   addBots(n: number): void
   setBotPlay(on: boolean): void
   startQualifier(): void
+  setCategories(cats: SnippetCategory[]): void
   forceNextRound(): void
   startBracket(): void
   startNextMatch(): void
@@ -34,7 +35,7 @@ export interface GameConnection {
   host: HostActions
 }
 
-export function createLocalConnection(snippets: Snippet[] = EXAMPLE_SNIPPETS): GameConnection {
+export function createLocalConnection(snippets: Snippet[] = SNIPPETS): GameConnection {
   const engine = new HostEngine(snippets)
   const me = (): PlayerId | null => engine.getState().humanId
 
@@ -60,6 +61,7 @@ export function createLocalConnection(snippets: Snippet[] = EXAMPLE_SNIPPETS): G
       addBots: (n) => engine.addBots(n),
       setBotPlay: (on) => engine.setBotPlay(on),
       startQualifier: () => engine.startQualifier(),
+      setCategories: (cats) => engine.setCategories(cats),
       forceNextRound: () => engine.forceNextRound(),
       startBracket: () => engine.startBracket(),
       startNextMatch: () => engine.startNextMatch(),

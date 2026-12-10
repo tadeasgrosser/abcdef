@@ -6,6 +6,7 @@ import type {
   QualifierRound,
   RoundResult,
   Snippet,
+  SnippetCategory,
   TournamentState,
 } from '../types'
 import type { PyToken } from '../pythonTokens'
@@ -18,6 +19,7 @@ import {
 } from '../pythonTokens'
 import { SnippetPool } from '../selection'
 import { pairSeeds } from '../bracket'
+import { ALL_CATEGORIES, categoryLabel } from '../categories'
 import {
   buildLeaderboard,
   qualifierTotals,
@@ -54,6 +56,7 @@ export class HostEngine {
   private sdAttempts = 0
   private rng: () => number
   private snippets: Snippet[]
+  private enabledCategories: SnippetCategory[]
   readonly config: EngineConfig
 
   constructor(
@@ -64,7 +67,8 @@ export class HostEngine {
     this.config = { ...DEFAULT_CONFIG, ...config }
     this.rng = rng
     this.snippets = snippets
-    this.pool = new SnippetPool(snippets, rng)
+    this.enabledCategories = [...ALL_CATEGORIES]
+    this.pool = new SnippetPool(this.filteredSnippets(), rng)
     this.state = this.freshState()
     this.snapshot = { ...this.state }
   }
@@ -88,6 +92,26 @@ export class HostEngine {
   }
 
   getState = (): TournamentState => this.snapshot
+
+  private filteredSnippets(): Snippet[] {
+    return this.snippets.filter((s) => this.enabledCategories.includes(s.category))
+  }
+
+  /** Teacher category picker — only allowed before the qualifier starts. */
+  setCategories(cats: SnippetCategory[]): void {
+    if (this.state.stage !== 'lobby') return
+    const unique = [...new Set(cats)]
+    if (unique.length === 0) {
+      this.log('Pick at least one category')
+      this.emit()
+      return
+    }
+    this.enabledCategories = unique
+    this.pool = new SnippetPool(this.filteredSnippets(), this.rng)
+    this.state.enabledCategories = [...unique]
+    this.log(`Categories: ${unique.map((id) => categoryLabel(id)).join(', ')}`)
+    this.emit()
+  }
 
   private now(): number {
     const real = performance.now()
@@ -164,7 +188,7 @@ export class HostEngine {
     this.botActions = []
     this.botSeq = 0
     this.botSkills.clear()
-    this.pool.reset()
+    this.pool = new SnippetPool(this.filteredSnippets(), this.rng)
     return {
       now: 0,
       timeScale: 1,
@@ -173,6 +197,7 @@ export class HostEngine {
       players: {},
       joinOrder: [],
       humanId: null,
+      enabledCategories: [...this.enabledCategories],
       rounds: [],
       round: null,
       feedback: null,

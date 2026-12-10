@@ -2,20 +2,17 @@ import type { EngineConfig } from './config'
 
 export type PlayerId = string
 
-export type Topic =
-  | 'int'
-  | 'float'
-  | 'str'
-  | 'bool'
-  | 'operators'
-  | 'if'
-  | 'for'
+export type SnippetCategory =
+  | 'syntax'
+  | 'conditionals'
   | 'while'
+  | 'variables'
+  | 'math'
 
 export interface Snippet {
   id: string
   title: string
-  topic: Topic
+  category: SnippetCategory
   difficulty: 1 | 2 | 3
   code: string
   /** 0-based line index of the buggy line */
@@ -150,6 +147,7 @@ export interface TournamentState {
   players: Record<PlayerId, Player>
   joinOrder: PlayerId[]
   humanId: PlayerId | null
+  enabledCategories: SnippetCategory[]
   rounds: QualifierRound[]
   round: QualifierRound | null
   feedback: QualifierFeedback | null

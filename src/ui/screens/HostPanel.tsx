@@ -1,5 +1,8 @@
+import type { SnippetCategory } from '../../engine/types'
 import type { GameConnection } from '../../engine/transport/GameConnection'
 import type { TournamentState } from '../../engine/types'
+import { SNIPPETS } from '../../config/snippets'
+import { SNIPPET_CATEGORIES } from '../../engine/categories'
 import { Button, Chip, Panel, SectionTitle } from '../components/ui'
 import { fmtSec, name, stageLabel } from '../lib'
 
@@ -74,6 +77,39 @@ export function HostPanel({
             Reset Tournament
           </Button>
         </div>
+        {stage === 'lobby' && (
+          <div className="mt-4">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Bug categories ({state.enabledCategories.length}/5)
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {SNIPPET_CATEGORIES.map((cat) => {
+                const active = state.enabledCategories.includes(cat.id)
+                const count = SNIPPETS.filter((s) => s.category === cat.id).length
+                const toggle = (id: SnippetCategory) => {
+                  const next = active
+                    ? state.enabledCategories.filter((c) => c !== id)
+                    : [...state.enabledCategories, id]
+                  conn.host.setCategories(next)
+                }
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => toggle(cat.id)}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                      active
+                        ? 'border-cyan-400/60 bg-cyan-400/10 text-cyan-200'
+                        : 'border-white/10 bg-white/[0.02] text-slate-500 hover:border-white/25'
+                    }`}
+                  >
+                    {cat.label} · {count}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
         <div className="mt-3 flex flex-wrap gap-2">
           <Button
             variant={state.botPlay ? 'lime' : 'ghost'}
