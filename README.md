@@ -23,13 +23,25 @@ npm install
 npm run dev
 ```
 
-Open the printed localhost URL. You land on the join screen; switch tabs in
-the top-right header:
+Open the printed localhost URL. The landing screen gives you two options
+plus a test mode:
+
+- **Host** — pick the bug categories (any 1–5 of: Syntax, If / Elif / Else,
+  While Loops, Wrong Variables, Math), then **Continue** to reveal the room
+  code and the host panel.
+- **Play** — type the room code (shown on the host screen) and a nickname to
+  join the lobby.
+- **⚡ Test mode** — one click: joins you as `Tester`, adds 5 bots, turns on
+  bot clicks and starts the qualifier, so you can play a full tournament
+  solo immediately.
+
+After entering, the top-right tabs switch between **Player**, **Spectator**
+and **Host** views:
 
 1. **Host** tab — copy the room code, press **+5 Bots** or **+6 Bots** (tests
-   even/odd brackets), then **Start 5-Round Qualifier**.
-2. **Player** tab — join with the room code + nickname, then click the buggy
-   token before the timer runs out.
+   even/odd brackets), toggle categories (lobby only), then **Start 5-Round
+   Qualifier**.
+2. **Player** tab — click the buggy token before the timer runs out.
 3. **Spectator** tab — watch the bracket, make predictions, check streaks.
 
 Host panel controls:

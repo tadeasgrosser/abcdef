@@ -5,6 +5,8 @@ import type { TournamentState } from './engine/types'
 import { Chip } from './ui/components/ui'
 import { eliminatedIds, stageLabel } from './ui/lib'
 import { JoinScreen } from './ui/screens/JoinScreen'
+import { LandingScreen } from './ui/screens/LandingScreen'
+import { HostSetupScreen } from './ui/screens/HostSetupScreen'
 import { LobbyScreen } from './ui/screens/LobbyScreen'
 import { QualifierScreen } from './ui/screens/QualifierScreen'
 import { RoundFeedbackScreen } from './ui/screens/RoundFeedbackScreen'
@@ -53,8 +55,20 @@ function PlayerScreen({
 export default function App() {
   const { state, conn } = useGame()
   const [view, setView] = useState<View>('player')
+  const [entry, setEntry] = useState<'landing' | 'host-setup' | 'app'>('landing')
   const me = state.humanId ? state.players[state.humanId] : null
   const eliminated = state.humanId !== null && eliminatedIds(state).has(state.humanId)
+
+  const startTestMode = () => {
+    if (!conn.getState().humanId) conn.join('Tester', conn.getState().roomCode)
+    if (conn.getState().stage === 'lobby') {
+      conn.host.addBots(5)
+      conn.host.setBotPlay(true)
+      conn.host.startQualifier()
+    }
+    setView('player')
+    setEntry('app')
+  }
 
   return (
     <div className="min-h-screen">
@@ -65,10 +79,11 @@ export default function App() {
             <h1 className="bg-gradient-to-r from-cyan-300 to-fuchsia-400 bg-clip-text text-xl font-black uppercase tracking-[0.2em] text-transparent">
               PyBug Arena
             </h1>
-            <Chip tone="cyan">{state.roomCode}</Chip>
-            <Chip tone="slate">{stageLabel(state)}</Chip>
+            {entry === 'app' && <Chip tone="cyan">{state.roomCode}</Chip>}
+            {entry === 'app' && <Chip tone="slate">{stageLabel(state)}</Chip>}
           </div>
-          <nav className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
+          {entry === 'app' && (
+            <nav className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
               {VIEWS.map((v) => (
                 <button
                   key={v.id}
@@ -83,11 +98,30 @@ export default function App() {
                   {v.id === 'spectator' && eliminated && view !== 'spectator' ? ' !' : ''}
                 </button>
               ))}
-          </nav>
+            </nav>
+          )}
         </header>
 
         <main className="mt-6">
-          {view === 'host' ? (
+          {entry === 'landing' ? (
+            <LandingScreen
+              onHost={() => setEntry('host-setup')}
+              onPlay={() => {
+                setView('player')
+                setEntry('app')
+              }}
+              onTest={startTestMode}
+            />
+          ) : entry === 'host-setup' ? (
+            <HostSetupScreen
+              conn={conn}
+              onContinue={() => {
+                setView('host')
+                setEntry('app')
+              }}
+              onBack={() => setEntry('landing')}
+            />
+          ) : view === 'host' ? (
             <HostPanel state={state} conn={conn} />
           ) : view === 'spectator' ? (
             <SpectatorScreen state={state} conn={conn} />

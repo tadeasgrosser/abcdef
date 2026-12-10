@@ -1,0 +1,93 @@
+import { useState } from 'react'
+import type { SnippetCategory } from '../../engine/types'
+import type { GameConnection } from '../../engine/transport/GameConnection'
+import { SNIPPETS } from '../../config/snippets'
+import { ALL_CATEGORIES, SNIPPET_CATEGORIES } from '../../engine/categories'
+import { Button, Panel, SectionTitle } from '../components/ui'
+
+export function HostSetupScreen({
+  conn,
+  onContinue,
+  onBack,
+}: {
+  conn: GameConnection
+  onContinue: () => void
+  onBack: () => void
+}) {
+  const [selected, setSelected] = useState<SnippetCategory[]>([...ALL_CATEGORIES])
+
+  const toggle = (id: SnippetCategory) => {
+    setSelected((prev) =>
+      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id],
+    )
+  }
+
+  const poolSize = SNIPPETS.filter((s) => selected.includes(s.category)).length
+
+  const continueAsHost = () => {
+    conn.host.setCategories(selected)
+    onContinue()
+  }
+
+  return (
+    <div className="flex justify-center py-10">
+      <Panel className="w-full max-w-xl p-6 rise">
+        <SectionTitle>Host a tournament</SectionTitle>
+        <p className="mt-2 text-sm text-slate-400">
+          Choose which bug categories your students will face. You can change
+          this any time before the qualifier starts.
+        </p>
+
+        <div className="mt-6 grid gap-2 sm:grid-cols-2">
+          {SNIPPET_CATEGORIES.map((cat) => {
+            const active = selected.includes(cat.id)
+            const count = SNIPPETS.filter((s) => s.category === cat.id).length
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => toggle(cat.id)}
+                className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
+                  active
+                    ? 'border-cyan-400/60 bg-cyan-400/10'
+                    : 'border-white/10 bg-white/[0.02] hover:border-white/25'
+                }`}
+              >
+                <span
+                  className={`text-sm font-bold ${active ? 'text-cyan-200' : 'text-slate-500'}`}
+                >
+                  {cat.label}
+                </span>
+                <span
+                  className={`text-xs tabular-nums ${active ? 'text-cyan-400/80' : 'text-slate-600'}`}
+                >
+                  {count} bugs
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        <p className="mt-4 text-center text-xs text-slate-500">
+          {selected.length}/5 categories · {poolSize} snippets in the pool
+          {selected.length === 0 && (
+            <span className="text-rose-400"> — pick at least one</span>
+          )}
+        </p>
+
+        <div className="mt-6 flex gap-2">
+          <Button variant="ghost" onClick={onBack}>
+            Back
+          </Button>
+          <Button
+            className="flex-1"
+            disabled={selected.length === 0}
+            onClick={continueAsHost}
+          >
+            Continue → Get room code
+          </Button>
+        </div>
+      </Panel>
+    </div>
+  )
+}
