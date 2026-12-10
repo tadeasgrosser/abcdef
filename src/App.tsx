@@ -134,7 +134,7 @@ export default function App() {
               </>
             )}
           </div>
-          {entry === 'app' && state && (
+          {entry === 'app' && state && view !== 'host' && (
             <nav className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
               {VIEWS.map((v) => (
                 <button
@@ -177,7 +177,14 @@ export default function App() {
             />
           ) : view === 'host' ? (
             state ? (
-              <HostPanel state={state} conn={conn} />
+              <>
+                <HostPanel state={state} conn={conn} />
+                {state.bracket && (
+                  <div className="mt-6">
+                    <SpectatorScreen state={state} conn={conn} canPredict={false} />
+                  </div>
+                )}
+              </>
             ) : (
               <Connecting />
             )

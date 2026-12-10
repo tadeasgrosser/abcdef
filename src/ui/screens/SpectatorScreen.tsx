@@ -9,9 +9,11 @@ import { fmtSec, name, openPredictionTargets, predictionStreaks } from '../lib'
 export function SpectatorScreen({
   state,
   conn,
+  canPredict = true,
 }: {
   state: TournamentState
   conn: GameConnection
+  canPredict?: boolean
 }) {
   const targets = openPredictionTargets(state)
   const streaks = predictionStreaks(state)
@@ -30,7 +32,7 @@ export function SpectatorScreen({
         </Panel>
       )}
 
-      {targets.length > 0 && (
+      {canPredict && targets.length > 0 && (
         <Panel className="p-4">
           <SectionTitle>Match predictions</SectionTitle>
           <div className="mt-3 space-y-3">

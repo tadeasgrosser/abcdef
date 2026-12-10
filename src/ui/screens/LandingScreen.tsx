@@ -88,7 +88,7 @@ export function LandingScreen({
         onClick={onTest}
         className="mt-8 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-slate-300 transition hover:bg-white/10"
       >
-        ⚡ Test mode — instant solo playthrough with bots
+        ⚡ Single player — solo playthrough with bots
       </button>
     </div>
   )

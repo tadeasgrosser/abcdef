@@ -59,8 +59,8 @@ plus a test mode:
   code and the host panel.
 - **Play** — type the room code (shown on the host screen) and a nickname to
   join the lobby.
-- **⚡ Test mode** — one click: joins you as `Tester`, adds 5 bots, turns on
-  bot clicks and starts the qualifier, so you can play a full tournament
+- **⚡ Single player** — one click: joins you as `Tester`, adds 5 bots, turns
+  on bot clicks and starts the qualifier, so you can play a full tournament
   solo immediately.
 
 After entering, the top-right tabs switch between **Player**, **Spectator**
