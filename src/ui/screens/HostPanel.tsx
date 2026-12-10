@@ -1,0 +1,129 @@
+import type { GameConnection } from '../../engine/transport/GameConnection'
+import type { TournamentState } from '../../engine/types'
+import { Button, Chip, Panel, SectionTitle } from '../components/ui'
+import { fmtSec, name, stageLabel } from '../lib'
+
+function forceLabel(state: TournamentState): string {
+  switch (state.stage) {
+    case 'qualifier':
+      return 'Force End Round'
+    case 'qualifier-feedback':
+      return state.round && state.round.index + 1 < state.config.qualifierRounds
+        ? 'Next Round'
+        : 'Finish Qualifier'
+    case 'leaderboard':
+      return 'Start Knockout Bracket'
+    case 'bracket':
+      return 'Start Next Match'
+    case 'match-feedback':
+      return 'Continue'
+    default:
+      return 'Force Next'
+  }
+}
+
+export function HostPanel({
+  state,
+  conn,
+}: {
+  state: TournamentState
+  conn: GameConnection
+}) {
+  const stage = state.stage
+
+  return (
+    <div className="space-y-4 rise">
+      <Panel className="p-5 text-center">
+        <SectionTitle>Room code</SectionTitle>
+        <p className="mt-2 text-5xl font-black tracking-[0.3em] text-cyan-300">
+          {state.roomCode}
+        </p>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+          <Chip tone="cyan">{state.joinOrder.length} players</Chip>
+          <Chip tone="magenta">{stageLabel(state)}</Chip>
+          {state.timeScale !== 1 && <Chip tone="amber">{state.timeScale}x speed</Chip>}
+        </div>
+      </Panel>
+
+      <Panel className="p-4">
+        <SectionTitle>Host controls</SectionTitle>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {stage === 'lobby' && (
+            <>
+              <Button onClick={() => conn.host.addBots(5)}>+5 Bots</Button>
+              <Button onClick={() => conn.host.addBots(6)}>+6 Bots</Button>
+              <Button
+                variant="magenta"
+                disabled={state.joinOrder.length < 2}
+                onClick={() => conn.host.startQualifier()}
+              >
+                Start 5-Round Qualifier
+              </Button>
+            </>
+          )}
+          {(stage === 'qualifier' ||
+            stage === 'qualifier-feedback' ||
+            stage === 'leaderboard' ||
+            stage === 'bracket' ||
+            stage === 'match-feedback') && (
+            <Button variant="magenta" onClick={() => conn.host.forceNextRound()}>
+              {forceLabel(state)}
+            </Button>
+          )}
+          <Button variant="rose" onClick={() => conn.host.reset()}>
+            Reset Tournament
+          </Button>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button
+            variant={state.botPlay ? 'lime' : 'ghost'}
+            onClick={() => conn.host.setBotPlay(!state.botPlay)}
+          >
+            Simulate Bot Clicks: {state.botPlay ? 'ON' : 'OFF'}
+          </Button>
+          <Button
+            variant={state.timeScale !== 1 ? 'amber' : 'ghost'}
+            onClick={() => conn.host.setTimeScale(state.timeScale === 1 ? 4 : 1)}
+          >
+            Turbo 4x: {state.timeScale !== 1 ? 'ON' : 'OFF'}
+          </Button>
+        </div>
+        <p className="mt-3 text-xs text-slate-500">
+          Rules: {state.config.qualifierRounds} rounds · {state.config.qualifierLimitMs / 1000}s
+          timer · +{state.config.penaltyMs / 1000}s per wrong click ·{' '}
+          {state.config.lockoutMs / 1000}s lockout · cap {state.config.misclickCap} misclicks ·
+          duels {state.config.duelLimitMs / 1000}s
+        </p>
+      </Panel>
+
+      <Panel className="p-4">
+        <SectionTitle>Players</SectionTitle>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {state.joinOrder.map((id) => (
+            <div
+              key={id}
+              className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.02] px-2.5 py-1.5 text-xs"
+            >
+              <span className={id === state.humanId ? 'font-bold text-cyan-300' : 'text-slate-300'}>
+                {name(state, id)}
+              </span>
+              {state.players[id].isBot && <Chip tone="magenta">Bot</Chip>}
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel className="p-4">
+        <SectionTitle>Arena feed</SectionTitle>
+        <div className="mt-3 max-h-60 space-y-1 overflow-y-auto text-xs">
+          {state.log.map((entry) => (
+            <div key={entry.id} className="flex gap-2 text-slate-400">
+              <span className="shrink-0 text-slate-600">{fmtSec(entry.at, 1)}</span>
+              <span>{entry.text}</span>
+            </div>
+          ))}
+        </div>
+      </Panel>
+    </div>
+  )
+}

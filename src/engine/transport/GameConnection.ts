@@ -1,0 +1,70 @@
+import type { PlayerId, Snippet, TournamentState } from '../types'
+import { HostEngine } from '../host/HostEngine'
+import { EXAMPLE_SNIPPETS } from '../../config/snippets'
+
+export type JoinResult =
+  | { ok: true; playerId: PlayerId }
+  | { ok: false; error: string }
+
+export interface HostActions {
+  addBots(n: number): void
+  setBotPlay(on: boolean): void
+  startQualifier(): void
+  forceNextRound(): void
+  startBracket(): void
+  startNextMatch(): void
+  setTimeScale(scale: number): void
+  reset(): void
+}
+
+/**
+ * The UI talks to the game exclusively through this interface.
+ * Local sim wraps an in-tab HostEngine; a future WebSocketGameConnection can
+ * back the same interface with Cloudflare Workers + Durable Objects.
+ */
+export interface GameConnection {
+  start(): void
+  stop(): void
+  subscribe(listener: (s: TournamentState) => void): () => void
+  getState(): TournamentState
+  join(nickname: string, code: string): JoinResult
+  clickQualifier(tokenId: string): void
+  clickDuel(tokenId: string): void
+  predict(key: string, predicted: PlayerId): void
+  host: HostActions
+}
+
+export function createLocalConnection(snippets: Snippet[] = EXAMPLE_SNIPPETS): GameConnection {
+  const engine = new HostEngine(snippets)
+  const me = (): PlayerId | null => engine.getState().humanId
+
+  return {
+    start: () => engine.start(),
+    stop: () => engine.stop(),
+    subscribe: (listener) => engine.subscribe(listener),
+    getState: () => engine.getState(),
+    join: (nickname, code) => engine.join(nickname, code),
+    clickQualifier: (tokenId) => {
+      const id = me()
+      if (id) engine.clickQualifier(id, tokenId)
+    },
+    clickDuel: (tokenId) => {
+      const id = me()
+      if (id) engine.clickDuel(id, tokenId)
+    },
+    predict: (key, predicted) => {
+      const id = me()
+      if (id) engine.predict(id, key, predicted)
+    },
+    host: {
+      addBots: (n) => engine.addBots(n),
+      setBotPlay: (on) => engine.setBotPlay(on),
+      startQualifier: () => engine.startQualifier(),
+      forceNextRound: () => engine.forceNextRound(),
+      startBracket: () => engine.startBracket(),
+      startNextMatch: () => engine.startNextMatch(),
+      setTimeScale: (scale) => engine.setTimeScale(scale),
+      reset: () => engine.reset(),
+    },
+  }
+}

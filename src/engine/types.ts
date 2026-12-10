@@ -1,0 +1,172 @@
+import type { EngineConfig } from './config'
+
+export type PlayerId = string
+
+export type Topic =
+  | 'int'
+  | 'float'
+  | 'str'
+  | 'bool'
+  | 'operators'
+  | 'if'
+  | 'for'
+  | 'while'
+
+export interface Snippet {
+  id: string
+  title: string
+  topic: Topic
+  difficulty: 1 | 2 | 3
+  code: string
+  /** 0-based line index of the buggy line */
+  bugLine: number
+  /** exact token text on that line that is the bug */
+  bugMatch: string
+  /** nth occurrence of bugMatch on the line (0-based, default 0) */
+  bugOccurrence?: number
+  explanation: string
+}
+
+export type Stage =
+  | 'lobby'
+  | 'qualifier'
+  | 'qualifier-feedback'
+  | 'leaderboard'
+  | 'bracket'
+  | 'match'
+  | 'match-feedback'
+  | 'champion'
+
+export interface Player {
+  id: PlayerId
+  name: string
+  isBot: boolean
+  joinedAt: number
+}
+
+export type RoundOutcome = 'playing' | 'clicked' | 'timeout' | 'misclick-cap'
+
+export interface RoundResult {
+  timeMs: number | null
+  misclicks: number
+  penaltiesMs: number
+  outcome: RoundOutcome
+  /** virtual timestamp until which the player cannot click */
+  lockedUntil: number
+}
+
+export interface QualifierRound {
+  index: number
+  snippetId: string
+  isSuddenDeath: boolean
+  /** null = everyone plays */
+  participants: PlayerId[] | null
+  startedAt: number
+  deadlineAt: number
+  results: Record<PlayerId, RoundResult>
+}
+
+export interface QualifierFeedback {
+  round: QualifierRound
+  snippetId: string
+  bugTokenId: string
+  bugLine: number
+  explanation: string
+  /** virtual time when feedback auto-advances; Infinity = wait for host */
+  nextAt: number
+}
+
+export interface LeaderboardEntry {
+  playerId: PlayerId
+  rank: number
+  totalMs: number
+  misclicks: number
+  rounds: RoundResult[]
+  usedSuddenDeath: boolean
+}
+
+export interface DuelGame {
+  snippetId: string
+  bugTokenId: string
+  winner: PlayerId | null
+  winnerTimeMs: number | null
+  misclicks: Record<PlayerId, number>
+  replayed: boolean
+}
+
+export interface Match {
+  id: string
+  round: number
+  order: number
+  playerA: PlayerId
+  playerB: PlayerId | null
+  isBye: boolean
+  isGrandFinal: boolean
+  bestOf: number
+  status: 'upcoming' | 'live' | 'done'
+  winner: PlayerId | null
+  games: DuelGame[]
+}
+
+export interface LiveMatch {
+  matchId: string
+  gameIndex: number
+  snippetId: string
+  bugTokenId: string
+  startedAt: number
+  deadlineAt: number
+  lockouts: Record<PlayerId, number>
+  misclicks: Record<PlayerId, number>
+}
+
+export interface MatchFeedback {
+  matchId: string
+  lastGameWinner: PlayerId | null
+  matchDone: boolean
+  message: string
+  explanation: string | null
+  snippetId: string | null
+  bugTokenId: string | null
+  seriesScore: [number, number]
+  nextAt: number
+}
+
+export interface PredictionRecord {
+  predicted: PlayerId
+  correct: boolean | null
+}
+
+export interface LogEntry {
+  id: number
+  at: number
+  text: string
+}
+
+export interface TournamentState {
+  now: number
+  timeScale: number
+  roomCode: string
+  stage: Stage
+  players: Record<PlayerId, Player>
+  joinOrder: PlayerId[]
+  humanId: PlayerId | null
+  rounds: QualifierRound[]
+  round: QualifierRound | null
+  feedback: QualifierFeedback | null
+  leaderboard: LeaderboardEntry[] | null
+  bracket: {
+    rounds: Match[][]
+    currentRound: number
+    byesAwarded: PlayerId[]
+  } | null
+  liveMatch: LiveMatch | null
+  matchFeedback: MatchFeedback | null
+  champion: PlayerId | null
+  /** key = `${matchId}:g${gameIndex}` */
+  predictions: Record<string, Record<PlayerId, PlayerId>>
+  /** spectatorId -> prediction key -> record */
+  predictionLog: Record<PlayerId, Record<string, PredictionRecord>>
+  botPlay: boolean
+  log: LogEntry[]
+  config: EngineConfig
+}
