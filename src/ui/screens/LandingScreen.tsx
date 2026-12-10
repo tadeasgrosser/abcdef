@@ -1,8 +1,12 @@
 export function LandingScreen({
+  mode,
+  onMode,
   onHost,
   onPlay,
   onTest,
 }: {
+  mode: 'local' | 'online'
+  onMode: (mode: 'local' | 'online') => void
   onHost: () => void
   onPlay: () => void
   onTest: () => void
@@ -20,7 +24,37 @@ export function LandingScreen({
         seeded 1v1 knockout, Best-of-3 final.
       </p>
 
-      <div className="mt-10 grid w-full max-w-lg gap-4 sm:grid-cols-2">
+      <div className="mt-8 flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
+        <button
+          type="button"
+          onClick={() => onMode('online')}
+          className={`rounded-md px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+            mode === 'online'
+              ? 'bg-lime-500/20 text-lime-200'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          Online room
+        </button>
+        <button
+          type="button"
+          onClick={() => onMode('local')}
+          className={`rounded-md px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+            mode === 'local'
+              ? 'bg-cyan-500/25 text-cyan-200'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          On this device
+        </button>
+      </div>
+      <p className="mt-3 text-xs text-slate-500">
+        {mode === 'online'
+          ? 'Players join from any device with the room code.'
+          : 'Everything runs in this browser — for quick solo testing.'}
+      </p>
+
+      <div className="mt-6 grid w-full max-w-lg gap-4 sm:grid-cols-2">
         <button
           type="button"
           onClick={onHost}

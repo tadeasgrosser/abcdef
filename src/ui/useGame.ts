@@ -1,14 +1,26 @@
-import { useEffect, useSyncExternalStore } from 'react'
-import { createLocalConnection, type GameConnection } from '../engine/transport/GameConnection'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import type { GameConnection } from '../engine/transport/GameConnection'
 import type { TournamentState } from '../engine/types'
 
-const conn: GameConnection = createLocalConnection()
+/**
+ * Subscribes the UI to a GameConnection. Returns null while an online
+ * connection has not received its first state snapshot yet.
+ */
+export function useGame(conn: GameConnection | null): TournamentState | null {
+  const subscribe = useCallback(
+    (cb: () => void) => (conn ? conn.subscribe(cb) : () => {}),
+    [conn],
+  )
+  const getSnapshot = useCallback(
+    () => (conn && conn.isConnected() ? conn.getState() : null),
+    [conn],
+  )
+  const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 
-export function useGame(): { state: TournamentState; conn: GameConnection } {
   useEffect(() => {
-    conn.start()
-    return () => conn.stop()
-  }, [])
-  const state = useSyncExternalStore(conn.subscribe, conn.getState, conn.getState)
-  return { state, conn }
+    conn?.start()
+    return () => conn?.stop()
+  }, [conn])
+
+  return state
 }

@@ -57,16 +57,19 @@ export class HostEngine {
   private rng: () => number
   private snippets: Snippet[]
   private enabledCategories: SnippetCategory[]
+  private roomCodeOverride: string | undefined
   readonly config: EngineConfig
 
   constructor(
     snippets: Snippet[],
     config: Partial<EngineConfig> = {},
     rng: () => number = Math.random,
+    roomCode?: string,
   ) {
     this.config = { ...DEFAULT_CONFIG, ...config }
     this.rng = rng
     this.snippets = snippets
+    this.roomCodeOverride = roomCode
     this.enabledCategories = [...ALL_CATEGORIES]
     this.pool = new SnippetPool(this.filteredSnippets(), rng)
     this.state = this.freshState()
@@ -192,7 +195,7 @@ export class HostEngine {
     return {
       now: 0,
       timeScale: 1,
-      roomCode: generateRoomCode(this.rng),
+      roomCode: this.roomCodeOverride ?? generateRoomCode(this.rng),
       stage: 'lobby',
       players: {},
       joinOrder: [],

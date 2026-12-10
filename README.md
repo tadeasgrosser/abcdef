@@ -16,6 +16,34 @@ Built with **React + Vite + Tailwind CSS v4 + TypeScript**.
 | **D · Bracket** | Seeded 1v1 knockout, `#1 vs #N`. Odd count → highest seed gets a **VIP Break** bye; later odd rounds → highest seed without a previous bye. Duels: first correct click wins, wrong clicks = 1.5s lockout, 30s timeout = rematch with a fresh snippet. Final two play a **Best-of-3 Grand Final**. Same-millisecond ties → fewer misclicks wins, else replay. |
 | **E · Spectators** | Eliminated/on-bye players watch the live bracket and tap **match predictions** (before each duel and each final game) to build bragging-rights streaks. |
 
+## Play online (multi-device)
+
+The game ships with a real backend: a **Cloudflare Worker + Durable Object**
+per room runs the authoritative `HostEngine` server-side and syncs everyone
+over WebSockets. One command puts it on the internet:
+
+```bash
+npx wrangler login     # opens a browser; sign in (free account)
+npm run deploy
+```
+
+`npm run deploy` builds the app and prints a public URL like
+`https://pybug-arena.<your-subdomain>.workers.dev`. Anyone opens that link on
+any device (phone/laptop), the host taps **Host**, picks categories, and
+shares the room code; players tap **Play**, enter the code + nickname. No
+install, no server to manage — free tier is enough for a classroom.
+
+Test it on your machine first with `npm run dev:worker` (builds and serves
+the real backend at `http://localhost:8787`); open a second browser window
+in incognito to join as a second player.
+
+**Landing modes:**
+
+- **Online room** — real multiplayer: rooms live on the server, everyone
+  connects with the room code.
+- **On this device** — local sim as before (great for solo testing; the
+  ⚡ Test mode button always uses this).
+
 ## Run locally
 
 ```bash
@@ -136,11 +164,15 @@ src/
   ui/                # React components + screens (consume GameConnection only)
 ```
 
-**Swapping in Cloudflare Workers + Durable Objects later:** implement the same
-`GameConnection` interface (subscribe / getState / join / clicks / predict /
-host actions) as `createWebSocketConnection(url)` backed by a Durable Object
-running the `HostEngine` tick loop server-side. No UI code changes needed —
-the UI never touches engine internals.
+**Multiplayer backend:** `server/worker.ts` routes `/api/room/<CODE>/ws` to a
+`GameRoom` Durable Object that runs `HostEngine` and broadcasts state 10×/s;
+`src/engine/transport/WsGameConnection.ts` implements the same
+`GameConnection` interface on the client. The UI never touches engine
+internals, so local and online share every screen.
+
+Notes: rooms are in-memory per Durable Object — a room survives as long as
+it has players (and briefly after); a cold evict starts a fresh lobby. Host
+controls are not password-protected — share the URL only with your class.
 
 ## Scripts
 

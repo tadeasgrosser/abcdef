@@ -6,6 +6,8 @@ export type JoinResult =
   | { ok: true; playerId: PlayerId }
   | { ok: false; error: string }
 
+export type JoinCall = (nickname: string, code: string) => Promise<JoinResult>
+
 export interface HostActions {
   addBots(n: number): void
   setBotPlay(on: boolean): void
@@ -28,7 +30,9 @@ export interface GameConnection {
   stop(): void
   subscribe(listener: (s: TournamentState) => void): () => void
   getState(): TournamentState
-  join(nickname: string, code: string): JoinResult
+  /** false while a WebSocket connection is still waiting for its first state */
+  isConnected(): boolean
+  join: JoinCall
   clickQualifier(tokenId: string): void
   clickDuel(tokenId: string): void
   predict(key: string, predicted: PlayerId): void
@@ -44,7 +48,8 @@ export function createLocalConnection(snippets: Snippet[] = SNIPPETS): GameConne
     stop: () => engine.stop(),
     subscribe: (listener) => engine.subscribe(listener),
     getState: () => engine.getState(),
-    join: (nickname, code) => engine.join(nickname, code),
+    isConnected: () => true,
+    join: (nickname, code) => Promise.resolve(engine.join(nickname, code)),
     clickQualifier: (tokenId) => {
       const id = me()
       if (id) engine.clickQualifier(id, tokenId)

@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { useGame } from './ui/useGame'
-import type { GameConnection } from './engine/transport/GameConnection'
+import {
+  createLocalConnection,
+  type GameConnection,
+} from './engine/transport/GameConnection'
+import { createWebSocketConnection } from './engine/transport/WsGameConnection'
+import { generateRoomCode } from './engine/roomCode'
 import type { TournamentState } from './engine/types'
 import { Chip } from './ui/components/ui'
 import { eliminatedIds, stageLabel } from './ui/lib'
@@ -17,6 +22,7 @@ import { ChampionScreen } from './ui/screens/ChampionScreen'
 import { SpectatorScreen } from './ui/screens/SpectatorScreen'
 import { HostPanel } from './ui/screens/HostPanel'
 
+type Mode = 'local' | 'online'
 type View = 'player' | 'spectator' | 'host'
 
 const VIEWS: { id: View; label: string }[] = [
@@ -24,6 +30,13 @@ const VIEWS: { id: View; label: string }[] = [
   { id: 'spectator', label: 'Spectator' },
   { id: 'host', label: 'Host' },
 ]
+
+let localConnection: GameConnection | null = null
+
+function getLocalConnection(): GameConnection {
+  if (!localConnection) localConnection = createLocalConnection()
+  return localConnection
+}
 
 function PlayerScreen({
   state,
@@ -53,22 +66,42 @@ function PlayerScreen({
 }
 
 export default function App() {
-  const { state, conn } = useGame()
+  const [conn, setConn] = useState<GameConnection>(getLocalConnection)
+  const [mode, setMode] = useState<Mode>('local')
   const [view, setView] = useState<View>('player')
   const [entry, setEntry] = useState<'landing' | 'host-setup' | 'app'>('landing')
-  const me = state.humanId ? state.players[state.humanId] : null
-  const eliminated = state.humanId !== null && eliminatedIds(state).has(state.humanId)
+  const state = useGame(conn)
 
   const startTestMode = () => {
-    if (!conn.getState().humanId) conn.join('Tester', conn.getState().roomCode)
-    if (conn.getState().stage === 'lobby') {
-      conn.host.addBots(5)
-      conn.host.setBotPlay(true)
-      conn.host.startQualifier()
+    setMode('local')
+    const local = getLocalConnection()
+    setConn(local)
+    if (!local.getState().humanId) {
+      void local.join('Tester', local.getState().roomCode)
+    }
+    if (local.getState().stage === 'lobby') {
+      local.host.addBots(5)
+      local.host.setBotPlay(true)
+      local.host.startQualifier()
     }
     setView('player')
     setEntry('app')
   }
+
+  const startHost = () => {
+    if (mode === 'online') {
+      setConn(createWebSocketConnection(generateRoomCode()))
+    } else {
+      setConn(getLocalConnection())
+    }
+    setEntry('host-setup')
+  }
+
+  const me = state?.humanId ? state.players[state.humanId] : null
+  const eliminated =
+    state !== null &&
+    state.humanId !== null &&
+    eliminatedIds(state).has(state.humanId)
 
   return (
     <div className="min-h-screen">
@@ -79,9 +112,14 @@ export default function App() {
             <h1 className="bg-gradient-to-r from-cyan-300 to-fuchsia-400 bg-clip-text text-xl font-black uppercase tracking-[0.2em] text-transparent">
               PyBug Arena
             </h1>
-            {entry === 'app' && <Chip tone="slate">{stageLabel(state)}</Chip>}
+            {entry === 'app' && state && (
+              <>
+                {mode === 'online' && <Chip tone="lime">Online</Chip>}
+                <Chip tone="slate">{stageLabel(state)}</Chip>
+              </>
+            )}
           </div>
-          {entry === 'app' && (
+          {entry === 'app' && state && (
             <nav className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
               {VIEWS.map((v) => (
                 <button
@@ -104,7 +142,9 @@ export default function App() {
         <main className="mt-6">
           {entry === 'landing' ? (
             <LandingScreen
-              onHost={() => setEntry('host-setup')}
+              mode={mode}
+              onMode={setMode}
+              onHost={startHost}
               onPlay={() => {
                 setView('player')
                 setEntry('app')
@@ -120,12 +160,21 @@ export default function App() {
               }}
               onBack={() => setEntry('landing')}
             />
+          ) : !state ? (
+            <div className="flex justify-center py-24">
+              <div className="text-center">
+                <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-cyan-400/30 border-t-cyan-300" />
+                <p className="mt-4 text-sm font-bold uppercase tracking-widest text-slate-400">
+                  Connecting to the room…
+                </p>
+              </div>
+            </div>
           ) : view === 'host' ? (
             <HostPanel state={state} conn={conn} />
           ) : view === 'spectator' ? (
             <SpectatorScreen state={state} conn={conn} />
           ) : !me ? (
-            <JoinScreen conn={conn} />
+            <JoinScreen conn={conn} mode={mode} onConnect={setConn} />
           ) : (
             <PlayerScreen state={state} conn={conn} />
           )}

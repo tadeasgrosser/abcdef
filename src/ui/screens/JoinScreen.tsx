@@ -1,22 +1,41 @@
 import { useState } from 'react'
 import type { GameConnection } from '../../engine/transport/GameConnection'
+import { createWebSocketConnection } from '../../engine/transport/WsGameConnection'
 import { validateNickname } from '../../engine/nickname'
 import { Button, Panel, SectionTitle } from '../components/ui'
 
-export function JoinScreen({ conn }: { conn: GameConnection }) {
+export function JoinScreen({
+  conn,
+  mode,
+  onConnect,
+}: {
+  conn: GameConnection
+  mode: 'local' | 'online'
+  onConnect: (conn: GameConnection) => void
+}) {
   const [code, setCode] = useState('')
   const [nickname, setNickname] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
-  const submit = () => {
+  const submit = async () => {
+    if (busy) return
     const check = validateNickname(nickname)
     if (!check.ok) {
       setError(check.error)
       return
     }
-    const result = conn.join(check.name, code)
-    if (!result.ok) {
-      setError(result.error)
+    setError(null)
+    setBusy(true)
+    try {
+      const target = mode === 'online' ? createWebSocketConnection(code) : conn
+      if (mode === 'online') onConnect(target)
+      const result = await target.join(check.name, code)
+      if (!result.ok) setError(result.error)
+    } catch {
+      setError('Could not connect to the room. Check the code and try again.')
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -33,7 +52,7 @@ export function JoinScreen({ conn }: { conn: GameConnection }) {
         <input
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 5))}
-          onKeyDown={(e) => e.key === 'Enter' && submit()}
+          onKeyDown={(e) => e.key === 'Enter' && void submit()}
           placeholder="-----"
           className="mt-1 w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] text-cyan-200 outline-none placeholder:text-slate-600 focus:border-cyan-400/60"
         />
@@ -43,7 +62,7 @@ export function JoinScreen({ conn }: { conn: GameConnection }) {
         <input
           value={nickname}
           onChange={(e) => setNickname(e.target.value.slice(0, 20))}
-          onKeyDown={(e) => e.key === 'Enter' && submit()}
+          onKeyDown={(e) => e.key === 'Enter' && void submit()}
           placeholder="2-12 chars: A-Z 0-9 _ -"
           className="mt-1 w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-lg text-slate-100 outline-none placeholder:text-slate-600 focus:border-cyan-400/60"
         />
@@ -52,11 +71,13 @@ export function JoinScreen({ conn }: { conn: GameConnection }) {
             {error}
           </p>
         )}
-        <Button className="mt-5 w-full" onClick={submit}>
-          Join Lobby
+        <Button className="mt-5 w-full" disabled={busy} onClick={() => void submit()}>
+          {busy ? 'Connecting…' : 'Join Lobby'}
         </Button>
         <p className="mt-4 text-center text-xs text-slate-500">
-          Local sim: the room code is shown in the <span className="text-slate-300">Host</span> tab.
+          {mode === 'online'
+            ? 'Ask your teacher for the 5-letter room code.'
+            : 'Local sim: the room code is shown in the Host tab.'}
         </p>
       </Panel>
     </div>
