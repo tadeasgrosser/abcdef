@@ -42,6 +42,7 @@ export function createWebSocketConnection(roomCode: string): GameConnection {
 
   let ws: WebSocket | null = null
   let latest: TournamentState | null = null
+  let myPlayerId: PlayerId | null = null
   const listeners = new Set<(s: TournamentState) => void>()
   let joinWaiter: {
     resolve: (r: JoinResult) => void
@@ -64,11 +65,19 @@ export function createWebSocketConnection(roomCode: string): GameConnection {
     ws.onmessage = (event) => {
       const msg = JSON.parse(event.data as string) as ServerMessage
       if (msg.t === 'state') {
-        latest = msg.state
+        if (myPlayerId && !msg.state.players[myPlayerId]) {
+          myPlayerId = null
+        }
+        latest = { ...msg.state, humanId: myPlayerId }
         emit()
       } else if (msg.t === 'joinResult') {
         const waiter = joinWaiter
         joinWaiter = null
+        if (msg.ok) myPlayerId = msg.playerId ?? null
+        if (latest) {
+          latest = { ...latest, humanId: myPlayerId }
+          emit()
+        }
         if (waiter) {
           waiter.resolve(
             msg.ok
