@@ -4,12 +4,16 @@ export function LandingScreen({
   onHost,
   onPlay,
   onTest,
+  hostCode,
+  onReturnToHost,
 }: {
   mode: 'local' | 'online'
   onMode: (mode: 'local' | 'online') => void
   onHost: () => void
   onPlay: () => void
   onTest: () => void
+  hostCode: string | null
+  onReturnToHost: () => void
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-14 rise">
@@ -90,6 +94,16 @@ export function LandingScreen({
       >
         ⚡ Single player — solo playthrough with bots
       </button>
+
+      {hostCode && (
+        <button
+          type="button"
+          onClick={onReturnToHost}
+          className="mt-3 rounded-lg border border-amber-400/40 bg-amber-500/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-amber-200 transition hover:bg-amber-500/20"
+        >
+          ↩ Return to host screen (room {hostCode})
+        </button>
+      )}
     </div>
   )
 }

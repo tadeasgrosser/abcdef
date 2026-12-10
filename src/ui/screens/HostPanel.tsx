@@ -1,6 +1,7 @@
 import type { SnippetCategory } from '../../engine/types'
 import type { GameConnection } from '../../engine/transport/GameConnection'
 import type { TournamentState } from '../../engine/types'
+import { QRCodeSVG } from 'qrcode.react'
 import { SNIPPETS } from '../../config/snippets'
 import { SNIPPET_CATEGORIES } from '../../engine/categories'
 import { Button, Chip, Panel, SectionTitle } from '../components/ui'
@@ -46,6 +47,22 @@ export function HostPanel({
           <Chip tone="magenta">{stageLabel(state)}</Chip>
           {state.timeScale !== 1 && <Chip tone="amber">{state.timeScale}x speed</Chip>}
         </div>
+        {state.stage === 'lobby' && (
+          <div className="mt-5 flex flex-col items-center gap-2">
+            <div className="rounded-xl border border-white/10 bg-white p-3">
+              <QRCodeSVG
+                value={`${location.origin}/?code=${state.roomCode}`}
+                size={148}
+                level="M"
+                fgColor="#04060c"
+              />
+            </div>
+            <p className="text-center text-xs text-slate-500">
+              Students scan this (or enter the code manually) — the code is
+              pre-filled for them.
+            </p>
+          </div>
+        )}
       </Panel>
 
       <Panel className="p-4">

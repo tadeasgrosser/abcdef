@@ -61,6 +61,8 @@ export interface QualifierRound {
   startedAt: number
   deadlineAt: number
   results: Record<PlayerId, RoundResult>
+  /** token ids players clicked wrongly, per player (drives the heat map) */
+  wrongClicks: Record<PlayerId, string[]>
 }
 
 export interface QualifierFeedback {

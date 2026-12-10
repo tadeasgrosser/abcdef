@@ -13,8 +13,22 @@ export function JoinScreen({
   mode: 'local' | 'online'
   onConnect: (conn: GameConnection) => void
 }) {
-  const [code, setCode] = useState('')
-  const [nickname, setNickname] = useState('')
+  const [code, setCode] = useState(() => {
+    const fromUrl = new URLSearchParams(location.search).get('code')
+    if (fromUrl) return fromUrl.toUpperCase().slice(0, 5)
+    try {
+      return localStorage.getItem('pybug:code') ?? ''
+    } catch {
+      return ''
+    }
+  })
+  const [nickname, setNickname] = useState(() => {
+    try {
+      return localStorage.getItem('pybug:name') ?? ''
+    } catch {
+      return ''
+    }
+  })
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -31,7 +45,16 @@ export function JoinScreen({
       const target = mode === 'online' ? createWebSocketConnection(code) : conn
       if (mode === 'online') onConnect(target)
       const result = await target.join(check.name, code)
-      if (!result.ok) setError(result.error)
+      if (!result.ok) {
+        setError(result.error)
+      } else {
+        try {
+          localStorage.setItem('pybug:code', code.toUpperCase())
+          localStorage.setItem('pybug:name', check.name)
+        } catch {
+          /* storage unavailable */
+        }
+      }
     } catch {
       setError('Could not connect to the room. Check the code and try again.')
     } finally {

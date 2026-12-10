@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useGame } from './ui/useGame'
+import { useSoundFx } from './ui/useSoundFx'
+import { isMuted, toggleMuted } from './ui/sound'
 import {
   createLocalConnection,
   type GameConnection,
@@ -21,6 +23,7 @@ import { MatchScreen, MatchFeedbackScreen } from './ui/screens/MatchScreens'
 import { ChampionScreen } from './ui/screens/ChampionScreen'
 import { SpectatorScreen } from './ui/screens/SpectatorScreen'
 import { HostPanel } from './ui/screens/HostPanel'
+import { TeacherReport } from './ui/screens/TeacherReport'
 
 type Mode = 'local' | 'online'
 type View = 'player' | 'spectator' | 'host'
@@ -38,7 +41,7 @@ function getLocalConnection(): GameConnection {
   return localConnection
 }
 
-function Connecting() {
+function Connecting({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex justify-center py-24">
       <div className="text-center">
@@ -46,6 +49,13 @@ function Connecting() {
         <p className="mt-4 text-sm font-bold uppercase tracking-widest text-slate-400">
           Connecting to the room…
         </p>
+        <button
+          type="button"
+          onClick={onBack}
+          className="mt-6 text-xs text-slate-500 underline transition hover:text-slate-300"
+        >
+          Back to menu
+        </button>
       </div>
     </div>
   )
@@ -78,6 +88,14 @@ function PlayerScreen({
   }
 }
 
+function storedHostCode(): string | null {
+  try {
+    return localStorage.getItem('pybug:host')
+  } catch {
+    return null
+  }
+}
+
 export default function App() {
   const [conn, setConn] = useState<GameConnection>(getLocalConnection)
   const [mode, setMode] = useState<Mode>(() =>
@@ -85,7 +103,10 @@ export default function App() {
   )
   const [view, setView] = useState<View>('player')
   const [entry, setEntry] = useState<'landing' | 'host-setup' | 'app'>('landing')
+  const [muted, setMuted] = useState(isMuted)
+  const [hostCode] = useState(storedHostCode)
   const state = useGame(conn)
+  useSoundFx(state)
 
   const startTestMode = () => {
     setMode('local')
@@ -105,11 +126,25 @@ export default function App() {
 
   const startHost = () => {
     if (mode === 'online') {
-      setConn(createWebSocketConnection(generateRoomCode()))
+      const code = generateRoomCode()
+      try {
+        localStorage.setItem('pybug:host', code)
+      } catch {
+        /* storage unavailable */
+      }
+      setConn(createWebSocketConnection(code))
     } else {
       setConn(getLocalConnection())
     }
     setEntry('host-setup')
+  }
+
+  const returnToHost = () => {
+    if (!hostCode) return
+    setMode('online')
+    setConn(createWebSocketConnection(hostCode))
+    setView('host')
+    setEntry('app')
   }
 
   const me = state?.humanId ? state.players[state.humanId] : null
@@ -134,24 +169,34 @@ export default function App() {
               </>
             )}
           </div>
-          {entry === 'app' && state && view !== 'host' && (
-            <nav className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
-              {VIEWS.map((v) => (
-                <button
-                  key={v.id}
-                  onClick={() => setView(v.id)}
-                  className={`rounded-md px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
-                    view === v.id
-                      ? 'bg-cyan-500/25 text-cyan-200'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {v.label}
-                  {v.id === 'spectator' && eliminated && view !== 'spectator' ? ' !' : ''}
-                </button>
-              ))}
-            </nav>
-          )}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMuted(toggleMuted())}
+              className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm transition hover:bg-white/10"
+              title={muted ? 'Unmute sounds' : 'Mute sounds'}
+            >
+              {muted ? '🔇' : '🔊'}
+            </button>
+            {entry === 'app' && state && view !== 'host' && (
+              <nav className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
+                {VIEWS.map((v) => (
+                  <button
+                    key={v.id}
+                    onClick={() => setView(v.id)}
+                    className={`rounded-md px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
+                      view === v.id
+                        ? 'bg-cyan-500/25 text-cyan-200'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {v.label}
+                    {v.id === 'spectator' && eliminated && view !== 'spectator' ? ' !' : ''}
+                  </button>
+                ))}
+              </nav>
+            )}
+          </div>
         </header>
 
         <main className="mt-6">
@@ -165,6 +210,8 @@ export default function App() {
                 setEntry('app')
               }}
               onTest={startTestMode}
+              hostCode={hostCode}
+              onReturnToHost={returnToHost}
             />
           ) : entry === 'host-setup' ? (
             <HostSetupScreen
@@ -179,6 +226,11 @@ export default function App() {
             state ? (
               <>
                 <HostPanel state={state} conn={conn} />
+                {state.stage === 'champion' && (
+                  <div className="mt-6">
+                    <TeacherReport state={state} />
+                  </div>
+                )}
                 {state.bracket && (
                   <div className="mt-6">
                     <SpectatorScreen state={state} conn={conn} canPredict={false} />
@@ -186,20 +238,20 @@ export default function App() {
                 )}
               </>
             ) : (
-              <Connecting />
+              <Connecting onBack={() => setEntry('landing')} />
             )
           ) : view === 'spectator' ? (
             state ? (
               <SpectatorScreen state={state} conn={conn} />
             ) : (
-              <Connecting />
+              <Connecting onBack={() => setEntry('landing')} />
             )
           ) : !me ? (
             <JoinScreen conn={conn} mode={mode} onConnect={setConn} />
           ) : state ? (
             <PlayerScreen state={state} conn={conn} />
           ) : (
-            <Connecting />
+            <Connecting onBack={() => setEntry('landing')} />
           )}
         </main>
       </div>

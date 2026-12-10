@@ -178,3 +178,87 @@ export function stageLabel(state: TournamentState): string {
       return 'ARENA'
   }
 }
+
+export interface CeremonyStat {
+  label: string
+  emoji: string
+  value: string
+  playerName: string | null
+}
+
+/** Headline stats for the champion ceremony. */
+export function ceremonyStats(state: TournamentState): CeremonyStat[] {
+  const stats: CeremonyStat[] = []
+
+  let fastest: { player: PlayerId; ms: number } | null = null
+  for (const round of state.rounds) {
+    for (const [playerId, result] of Object.entries(round.results)) {
+      if (result.outcome === 'clicked' && result.timeMs !== null) {
+        if (!fastest || result.timeMs < fastest.ms) fastest = { player: playerId, ms: result.timeMs }
+      }
+    }
+  }
+  if (state.bracket) {
+    for (const round of state.bracket.rounds) {
+      for (const match of round) {
+        for (const game of match.games) {
+          if (game.winner && game.winnerTimeMs !== null) {
+            if (!fastest || game.winnerTimeMs < fastest.ms) {
+              fastest = { player: game.winner, ms: game.winnerTimeMs }
+            }
+          }
+        }
+      }
+    }
+  }
+  if (fastest) {
+    stats.push({
+      label: 'Fastest find',
+      emoji: '⚡',
+      value: fmtSec(fastest.ms),
+      playerName: name(state, fastest.player),
+    })
+  }
+
+  const streaks = predictionStreaks(state)
+  const bestStreak = streaks.reduce<PredictionStreak | null>(
+    (best, entry) => (!best || entry.best > best.best ? entry : best),
+    null,
+  )
+  if (bestStreak && bestStreak.best >= 2) {
+    stats.push({
+      label: 'Best prediction streak',
+      emoji: '🔮',
+      value: `${bestStreak.best} in a row`,
+      playerName: bestStreak.player.name,
+    })
+  }
+
+  const misclickTotals = new Map<PlayerId, number>()
+  const bump = (playerId: string, count: number) => {
+    misclickTotals.set(playerId, (misclickTotals.get(playerId) ?? 0) + count)
+  }
+  for (const round of state.rounds) {
+    for (const [playerId, result] of Object.entries(round.results)) bump(playerId, result.misclicks)
+  }
+  if (state.bracket) {
+    for (const round of state.bracket.rounds) {
+      for (const match of round) {
+        for (const game of match.games) {
+          for (const [playerId, count] of Object.entries(game.misclicks)) bump(playerId, count)
+        }
+      }
+    }
+  }
+  const potato = [...misclickTotals.entries()].sort((a, b) => b[1] - a[1])[0]
+  if (potato && potato[1] > 0) {
+    stats.push({
+      label: 'Potato award (most misclicks)',
+      emoji: '🥔',
+      value: `${potato[1]} misclicks`,
+      playerName: name(state, potato[0]),
+    })
+  }
+
+  return stats
+}

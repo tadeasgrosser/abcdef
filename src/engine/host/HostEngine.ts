@@ -254,17 +254,19 @@ export class HostEngine {
   join(nickname: string, code: string):
     | { ok: true; playerId: PlayerId }
     | { ok: false; error: string } {
-    if (this.state.stage !== 'lobby') {
-      return { ok: false, error: 'A match is already in progress.' }
-    }
     if (code.trim().toUpperCase() !== this.state.roomCode) {
       return { ok: false, error: 'Wrong room code.' }
     }
-    const taken = this.state.joinOrder.some(
-      (id) => this.state.players[id].name.toLowerCase() === nickname.trim().toLowerCase(),
-    )
-    if (taken) {
-      return { ok: false, error: 'That nickname is already taken.' }
+    const lower = nickname.trim().toLowerCase()
+    const existing = this.state.joinOrder.find((id) => {
+      const player = this.state.players[id]
+      return !player.isBot && player.name.toLowerCase() === lower
+    })
+    if (existing) {
+      return { ok: true, playerId: existing }
+    }
+    if (this.state.stage !== 'lobby') {
+      return { ok: false, error: 'A match is already in progress.' }
     }
     const id = `p${this.state.joinOrder.length + 1}`
     this.state.players[id] = {
@@ -369,7 +371,11 @@ export class HostEngine {
     const ids = participants ?? this.state.joinOrder
     const start = this.now()
     const results: Record<PlayerId, RoundResult> = {}
-    for (const id of ids) results[id] = emptyResult()
+    const wrongClicks: Record<PlayerId, string[]> = {}
+    for (const id of ids) {
+      results[id] = emptyResult()
+      wrongClicks[id] = []
+    }
 
     const round: QualifierRound = {
       index,
@@ -379,6 +385,7 @@ export class HostEngine {
       startedAt: start,
       deadlineAt: start + this.config.qualifierLimitMs,
       results,
+      wrongClicks,
     }
     this.state.round = round
     if (!isSuddenDeath) this.state.rounds.push(round)
@@ -403,6 +410,7 @@ export class HostEngine {
     } else {
       result.misclicks++
       result.penaltiesMs += this.config.penaltyMs
+      round.wrongClicks[playerId].push(tokenId)
       if (result.misclicks >= this.config.misclickCap) {
         result.outcome = 'misclick-cap'
         result.timeMs = this.config.qualifierLimitMs + result.penaltiesMs
