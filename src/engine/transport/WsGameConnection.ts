@@ -48,6 +48,7 @@ export function createWebSocketConnection(roomCode: string): GameConnection {
   } | null = null
   let closed = false
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+  const outbox: string[] = []
 
   const emit = () => {
     if (latest) for (const l of listeners) l(latest)
@@ -56,6 +57,10 @@ export function createWebSocketConnection(roomCode: string): GameConnection {
   const connect = () => {
     if (closed) return
     ws = new WebSocket(wsUrl)
+    ws.onopen = () => {
+      const pending = outbox.splice(0)
+      for (const data of pending) ws?.send(data)
+    }
     ws.onmessage = (event) => {
       const msg = JSON.parse(event.data as string) as ServerMessage
       if (msg.t === 'state') {
@@ -85,8 +90,11 @@ export function createWebSocketConnection(roomCode: string): GameConnection {
   connect()
 
   const send = (msg: ClientMessage) => {
+    const data = JSON.stringify(msg)
     if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify(msg))
+      ws.send(data)
+    } else {
+      outbox.push(data)
     }
   }
 

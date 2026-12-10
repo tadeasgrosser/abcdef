@@ -38,6 +38,19 @@ function getLocalConnection(): GameConnection {
   return localConnection
 }
 
+function Connecting() {
+  return (
+    <div className="flex justify-center py-24">
+      <div className="text-center">
+        <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-cyan-400/30 border-t-cyan-300" />
+        <p className="mt-4 text-sm font-bold uppercase tracking-widest text-slate-400">
+          Connecting to the room…
+        </p>
+      </div>
+    </div>
+  )
+}
+
 function PlayerScreen({
   state,
   conn,
@@ -67,7 +80,9 @@ function PlayerScreen({
 
 export default function App() {
   const [conn, setConn] = useState<GameConnection>(getLocalConnection)
-  const [mode, setMode] = useState<Mode>('local')
+  const [mode, setMode] = useState<Mode>(() =>
+    /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'local' : 'online',
+  )
   const [view, setView] = useState<View>('player')
   const [entry, setEntry] = useState<'landing' | 'host-setup' | 'app'>('landing')
   const state = useGame(conn)
@@ -160,23 +175,24 @@ export default function App() {
               }}
               onBack={() => setEntry('landing')}
             />
-          ) : !state ? (
-            <div className="flex justify-center py-24">
-              <div className="text-center">
-                <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-cyan-400/30 border-t-cyan-300" />
-                <p className="mt-4 text-sm font-bold uppercase tracking-widest text-slate-400">
-                  Connecting to the room…
-                </p>
-              </div>
-            </div>
           ) : view === 'host' ? (
-            <HostPanel state={state} conn={conn} />
+            state ? (
+              <HostPanel state={state} conn={conn} />
+            ) : (
+              <Connecting />
+            )
           ) : view === 'spectator' ? (
-            <SpectatorScreen state={state} conn={conn} />
+            state ? (
+              <SpectatorScreen state={state} conn={conn} />
+            ) : (
+              <Connecting />
+            )
           ) : !me ? (
             <JoinScreen conn={conn} mode={mode} onConnect={setConn} />
-          ) : (
+          ) : state ? (
             <PlayerScreen state={state} conn={conn} />
+          ) : (
+            <Connecting />
           )}
         </main>
       </div>
