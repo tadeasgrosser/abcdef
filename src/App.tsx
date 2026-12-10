@@ -68,8 +68,7 @@ export default function App() {
             <Chip tone="cyan">{state.roomCode}</Chip>
             <Chip tone="slate">{stageLabel(state)}</Chip>
           </div>
-          {me && (
-            <nav className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
+          <nav className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
               {VIEWS.map((v) => (
                 <button
                   key={v.id}
@@ -84,17 +83,16 @@ export default function App() {
                   {v.id === 'spectator' && eliminated && view !== 'spectator' ? ' !' : ''}
                 </button>
               ))}
-            </nav>
-          )}
+          </nav>
         </header>
 
         <main className="mt-6">
-          {!me ? (
-            <JoinScreen conn={conn} />
-          ) : view === 'host' ? (
+          {view === 'host' ? (
             <HostPanel state={state} conn={conn} />
           ) : view === 'spectator' ? (
             <SpectatorScreen state={state} conn={conn} />
+          ) : !me ? (
+            <JoinScreen conn={conn} />
           ) : (
             <PlayerScreen state={state} conn={conn} />
           )}
