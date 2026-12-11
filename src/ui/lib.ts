@@ -1,4 +1,5 @@
 import type { Match, Player, PlayerId, RoundResult, TournamentState } from '../engine/types'
+import { t } from './i18n'
 
 export function fmtSec(ms: number, digits = 2): string {
   return `${(ms / 1000).toFixed(digits)}s`
@@ -140,30 +141,32 @@ export function predictionStreaks(state: TournamentState): PredictionStreak[] {
 export function stageLabel(state: TournamentState): string {
   switch (state.stage) {
     case 'lobby':
-      return 'LOBBY'
+      return t('LOBBY', 'ČEKÁRNA')
     case 'qualifier':
-      return state.round?.isSuddenDeath ? 'SUDDEN DEATH' : 'QUALIFIER'
+      return state.round?.isSuddenDeath ? t('SUDDEN DEATH', 'VDĚLNÉ KOLO') : t('QUALIFIER', 'KVALIFIKACE')
     case 'qualifier-feedback':
-      return 'ROUND REVIEW'
+      return t('ROUND REVIEW', 'ROZBOR KOLA')
     case 'leaderboard':
-      return 'QUALIFIER RESULTS'
+      return t('QUALIFIER RESULTS', 'VÝSLEDKY KVALIFIKACE')
     case 'bracket':
-      return 'KNOCKOUT BRACKET'
+      return t('KNOCKOUT BRACKET', 'VYŘAZOVACÍ PAVOUK')
     case 'match':
-      return '1V1 BUG DUEL'
+      return t('1V1 BUG DUEL', '1V1 DUEL O BUG')
     case 'match-feedback':
-      return 'MATCH REVIEW'
+      return t('MATCH REVIEW', 'ROZBOR ZÁPASU')
     case 'champion':
-      return 'CHAMPION'
+      return t('CHAMPION', 'ŠAMPION')
     default:
-      return 'ARENA'
+      return t('ARENA', 'ARÉNA')
   }
 }
 
 export interface CeremonyStat {
   label: string
+  labelCs: string
   emoji: string
   value: string
+  valueCs: string
   playerName: string | null
 }
 
@@ -195,8 +198,10 @@ export function ceremonyStats(state: TournamentState): CeremonyStat[] {
   if (fastest) {
     stats.push({
       label: 'Fastest find',
+      labelCs: 'Nejrychlejší nález',
       emoji: '⚡',
       value: fmtSec(fastest.ms),
+      valueCs: fmtSec(fastest.ms),
       playerName: name(state, fastest.player),
     })
   }
@@ -209,8 +214,10 @@ export function ceremonyStats(state: TournamentState): CeremonyStat[] {
   if (bestStreak && bestStreak.best >= 2) {
     stats.push({
       label: 'Best prediction streak',
+      labelCs: 'Nejlepší série tipů',
       emoji: '🔮',
       value: `${bestStreak.best} in a row`,
+      valueCs: `${bestStreak.best}× v řadě`,
       playerName: bestStreak.player.name,
     })
   }
@@ -235,8 +242,10 @@ export function ceremonyStats(state: TournamentState): CeremonyStat[] {
   if (potato && potato[1] > 0) {
     stats.push({
       label: 'Potato award (most misclicks)',
+      labelCs: 'Bramborová cena (nejvíc omylů)',
       emoji: '🥔',
       value: `${potato[1]} misclicks`,
+      valueCs: `${potato[1]} omylů`,
       playerName: name(state, potato[0]),
     })
   }

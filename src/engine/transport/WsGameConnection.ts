@@ -19,6 +19,8 @@ type HostCall =
   | { action: 'startBracket' }
   | { action: 'startNextMatch' }
   | { action: 'setTimeScale'; scale: number }
+  | { action: 'setGameSetup'; rounds: number; timerMs: number }
+  | { action: 'rematch' }
   | { action: 'reset' }
 
 type ClientMessage =
@@ -121,6 +123,9 @@ export function createWebSocketConnection(roomCode: string): GameConnection {
     startNextMatch: () => send({ t: 'host', call: { action: 'startNextMatch' } }),
     setTimeScale: (scale) =>
       send({ t: 'host', call: { action: 'setTimeScale', scale } }),
+    setGameSetup: (rounds, timerMs) =>
+      send({ t: 'host', call: { action: 'setGameSetup', rounds, timerMs } }),
+    rematch: () => send({ t: 'host', call: { action: 'rematch' } }),
     reset: () => send({ t: 'host', call: { action: 'reset' } }),
   }
 

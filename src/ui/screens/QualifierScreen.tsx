@@ -5,6 +5,7 @@ import { categoryLabel } from '../../engine/categories'
 import { SnippetCode } from '../components/SnippetCode'
 import { Chip, Panel, SectionTitle, TimerBar } from '../components/ui'
 import { fmtSec, myRoundResult, name } from '../lib'
+import { t } from '../i18n'
 
 export function QualifierScreen({
   state,
@@ -28,10 +29,10 @@ export function QualifierScreen({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {round.isSuddenDeath ? (
-              <Chip tone="rose">Sudden Death</Chip>
+              <Chip tone="rose">{t('Sudden Death', 'Vděčné kolo')}</Chip>
             ) : (
               <Chip tone="cyan">
-                Round {round.index + 1}/{state.config.qualifierRounds}
+                {t('Round', 'Kolo')} {round.index + 1}/{state.config.qualifierRounds}
               </Chip>
             )}
             <Chip tone="magenta">{categoryLabel(snippet.category)}</Chip>
@@ -54,11 +55,11 @@ export function QualifierScreen({
               Penalties +{(me.penaltiesMs / 1000).toFixed(1)}s
             </Chip>
             <Chip tone={me.misclicks > 0 ? 'rose' : 'slate'}>
-              Misclicks {me.misclicks}/{state.config.misclickCap}
+              {t('Misclicks', 'Špatné kliky')} {me.misclicks}/{state.config.misclickCap}
             </Chip>
             {me.outcome !== 'playing' && (
               <Chip tone="lime">
-                Locked in {me.timeMs !== null ? fmtSec(me.timeMs) : '—'}
+                {t('Locked in', 'Zamčeno na')} {me.timeMs !== null ? fmtSec(me.timeMs) : '—'}
               </Chip>
             )}
           </div>
@@ -74,7 +75,7 @@ export function QualifierScreen({
       />
 
       <Panel className="p-4">
-        <SectionTitle>Field</SectionTitle>
+        <SectionTitle>{t('Field', 'Hráči')}</SectionTitle>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {participants.map((id) => {
             const result = round.results[id]
@@ -92,16 +93,16 @@ export function QualifierScreen({
                 </span>
                 {result.outcome === 'playing' ? (
                   locked ? (
-                    <span className="text-rose-400">locked</span>
+                    <span className="text-rose-400">{t('locked', 'zamčený')}</span>
                   ) : (
-                    <span className="text-cyan-400 live-pulse">hunting</span>
+                    <span className="text-cyan-400 live-pulse">{t('hunting', 'loví')}</span>
                   )
                 ) : result.outcome === 'clicked' ? (
                   <span className="text-lime-300">
                     {result.timeMs !== null ? fmtSec(result.timeMs) : ''}
                   </span>
                 ) : (
-                  <span className="text-rose-400">missed</span>
+                  <span className="text-rose-400">{t('missed', 'minul')}</span>
                 )}
               </div>
             )

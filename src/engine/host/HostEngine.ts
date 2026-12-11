@@ -61,7 +61,7 @@ export class HostEngine {
   private snippets: Snippet[]
   private enabledCategories: SnippetCategory[]
   private roomCodeOverride: string | undefined
-  readonly config: EngineConfig
+  config: EngineConfig
 
   constructor(
     snippets: Snippet[],
@@ -388,6 +388,35 @@ export class HostEngine {
     this.state.now = this.virtualNow
     this.emit()
     this.start()
+  }
+
+  /** New tournament, same players: nobody has to rejoin or re-enter the code. */
+  rematch(): void {
+    const players = this.state.players
+    const joinOrder = [...this.state.joinOrder]
+    const humanId = this.state.humanId
+    const skills = new Map(this.botSkills)
+    const difficulty = this.botDifficulty
+    this.state = this.freshState()
+    this.state.players = players
+    this.state.joinOrder = joinOrder
+    this.state.humanId = humanId
+    this.state.botDifficulty = difficulty
+    this.botSkills = skills
+    this.state.now = this.virtualNow
+    this.botActions = []
+    this.log('Rematch — same players, fresh tournament')
+    this.emit()
+  }
+
+  /** Lobby-only: qualifier length and per-round countdown. */
+  setGameSetup(qualifierRounds: number, qualifierLimitMs: number): void {
+    if (this.state.stage !== 'lobby') return
+    const rounds = Math.min(10, Math.max(1, Math.round(qualifierRounds)))
+    const limit = Math.min(60000, Math.max(5000, Math.round(qualifierLimitMs / 1000) * 1000))
+    this.config = { ...this.config, qualifierRounds: rounds, qualifierLimitMs: limit }
+    this.state.config = this.config
+    this.emit()
   }
 
   // -------------------------------------------------------------- qualifier

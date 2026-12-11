@@ -25,6 +25,8 @@ interface ClientMessage {
     scale?: number
     cats?: SnippetCategory[]
     difficulty?: string
+    rounds?: number
+    timerMs?: number
   }
 }
 
@@ -157,6 +159,12 @@ export class GameRoom {
         break
       case 'setTimeScale':
         host.setTimeScale(call.scale ?? 1)
+        break
+      case 'setGameSetup':
+        host.setGameSetup(call.rounds ?? 5, call.timerMs ?? 15000)
+        break
+      case 'rematch':
+        host.rematch()
         break
       case 'reset':
         host.reset()

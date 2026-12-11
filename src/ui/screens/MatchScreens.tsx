@@ -4,6 +4,7 @@ import { SNIPPETS } from '../../config/snippets'
 import { SnippetCode } from '../components/SnippetCode'
 import { Button, Chip, Panel, SectionTitle, TimerBar } from '../components/ui'
 import { isSoloRun, myLiveMatch, name, seriesWins } from '../lib'
+import { t } from '../i18n'
 
 function liveMatchesOf(state: TournamentState): Match[] {
   if (!state.liveRound || !state.bracket) return []
@@ -23,8 +24,8 @@ export function LiveMatchCard({ state }: { state: TournamentState }) {
     <Panel className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Chip tone="magenta">Bo3 · Game {live.step + 1}</Chip>
-          <Chip tone="cyan">{matches.length} duels live</Chip>
+          <Chip tone="magenta">{t('Bo3 · Game', 'Bo3 · Hra')} {live.step + 1}</Chip>
+          <Chip tone="cyan">{t(`${matches.length} duels live`, `${matches.length} duelů běží`)}</Chip>
         </div>
         <span
           className={`text-2xl font-bold tabular-nums ${
@@ -44,15 +45,15 @@ export function LiveMatchCard({ state }: { state: TournamentState }) {
     if (!id) return <span className="text-slate-500">—</span>
             if (outcome) {
               return outcome.winner === id ? (
-                <span className="text-lime-300">✔ solved</span>
+                <span className="text-lime-300">✔ {t('solved', 'vyřešeno')}</span>
               ) : (
-                <span className="text-slate-500">too slow</span>
+                <span className="text-slate-500">{t('too slow', 'pozdě')}</span>
               )
             }
             return state.now < (live.lockouts[id] ?? 0) ? (
-              <span className="text-rose-400">locked</span>
+              <span className="text-rose-400">{t('locked', 'zablokován')}</span>
             ) : (
-              <span className="text-cyan-400 live-pulse">hunting</span>
+              <span className="text-cyan-400 live-pulse">{t('hunting', 'hledá')}</span>
             )
           }
           return (
@@ -116,15 +117,15 @@ export function MatchScreen({
           <div className="flex items-center gap-2">
             {myMatch ? (
               <>
-                <Chip tone="cyan">Bo3 · Game {live.step + 1}</Chip>
+                <Chip tone="cyan">{t('Bo3 · Game', 'Bo3 · Hra')} {live.step + 1}</Chip>
                 <Chip tone="slate">
-                  You {seriesWins(myMatch)[meId === myMatch.playerA ? 0 : 1]} –{' '}
+                  {t('You', 'Ty')} {seriesWins(myMatch)[meId === myMatch.playerA ? 0 : 1]} –{' '}
                   {seriesWins(myMatch)[meId === myMatch.playerA ? 1 : 0]}{' '}
                   {name(state, meId === myMatch.playerA ? myMatch.playerB : myMatch.playerA)}
                 </Chip>
               </>
             ) : (
-              <Chip tone="slate">For fun · out of the bracket</Chip>
+              <Chip tone="slate">{t('For fun · out of the bracket', 'Pro zábavu · mimo pavouk')}</Chip>
             )}
           </div>
           <span
@@ -140,20 +141,20 @@ export function MatchScreen({
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
           <Chip tone={live.misclicks[meId] ? 'rose' : 'slate'}>
-            Your misclicks {live.misclicks[meId] ?? 0}
+            {t('Your misclicks', 'Tvé omyly')} {live.misclicks[meId] ?? 0}
           </Chip>
           {myMatch && live.outcomes[myMatch.id]?.winner === meId && (
-            <Chip tone="lime">Found it — fastest of the pair!</Chip>
+            <Chip tone="lime">{t('Found it — fastest of the pair!', 'Našel jsi to — nejrychlejší z dvojice!')}</Chip>
           )}
           {myMatch &&
             !live.outcomes[myMatch.id] &&
             state.now <
               (live.lockouts[(meId === myMatch.playerA ? myMatch.playerB : myMatch.playerA) ?? ''] ?? 0) && (
               <Chip tone="lime" className="live-pulse">
-                Opponent locked — strike now!
+                {t('Opponent locked — strike now!', 'Soupeř zablokován — teď na to!')}
               </Chip>
             )}
-          {solvedForFun && <Chip tone="lime">Solved for fun ✔</Chip>}
+          {solvedForFun && <Chip tone="lime">{t('Solved for fun ✔', 'Vyřešeno pro zábavu ✔')}</Chip>}
         </div>
       </Panel>
 
@@ -165,8 +166,8 @@ export function MatchScreen({
       />
       <p className="text-center text-xs text-slate-500">
         {myMatch
-          ? 'First correct click wins the game. Wrong click = 1.5s lockout.'
-          : 'You are out of the bracket — find the bug for fun; your time does not count and the round stays open until you find it (or time runs out).'}
+          ? t('First correct click wins the game. Wrong click = 1.5s lockout.', 'První správný klik vyhrává hru. Špatný klik = 1,5s zablokování.')
+          : t('You are out of the bracket — find the bug for fun; your time does not count and the round stays open until you find it (or time runs out).', 'Jsi mimo pavouk — najdi chybu pro zábavu; tvůj čas se nepočítá a kolo zůstane otevřené, dokud ji nenajdeš (nebo nevyprší čas).')}
       </p>
     </div>
   )
@@ -196,27 +197,27 @@ export function MatchFeedbackScreen({
           <p className={`text-lg font-bold ${myResult.matchDone ? 'text-lime-300' : 'text-cyan-300'}`}>
             {myResult.matchDone
               ? myResult.winner === meId
-                ? 'You win the match! 🏆'
-                : 'Match lost — you can keep solving for fun'
+                ? t('You win the match! 🏆', 'Vyhrál jsi zápas! 🏆')
+                : t('Match lost — you can keep solving for fun', 'Zápas prohraný — můžeš dál luštit pro zábavu')
               : myResult.winner === meId
-                ? `Game won · ${myResult.message}`
+                ? t(`Game won · ${myResult.message}`, `Hra vyhrána · ${myResult.message}`)
                 : myResult.winner
                   ? myResult.message
-                  : 'Nobody found the bug — fresh snippet rematch'}
+                  : t('Nobody found the bug — fresh snippet rematch', 'Nikdo nenašel chybu — nový snippet, hra se opakuje')}
           </p>
           <p className="mt-1 text-sm text-slate-400">
-            Series {myResult.seriesScore[0]}–{myResult.seriesScore[1]} · first to{' '}
+            {t('Series', 'Série')} {myResult.seriesScore[0]}–{myResult.seriesScore[1]} · {t('first to', 'první na')}{' '}
             {Math.ceil(
               (state.bracket?.rounds.flat().find((m) => m.id === myResult.matchId)?.bestOf ?? 3) / 2,
             )}{' '}
-            wins the match
+            {t('wins the match', 'výher vyhrává zápas')}
           </p>
         </Panel>
       )}
 
       {feedback.results.length > 1 && (
         <Panel className="p-4">
-          <SectionTitle>All duels · game {feedback.step + 1}</SectionTitle>
+          <SectionTitle>{t(`All duels · game ${feedback.step + 1}`, `Všechny duely · hra ${feedback.step + 1}`)}</SectionTitle>
           <div className="mt-3 space-y-1.5">
             {feedback.results.map((result) => (
               <div
@@ -240,7 +241,7 @@ export function MatchFeedbackScreen({
                     {result.seriesScore[0]}–{result.seriesScore[1]}
                   </span>
                   {result.matchDone && (
-                    <Chip tone="magenta">{name(state, result.winner)} advances</Chip>
+                    <Chip tone="magenta">{t(`${name(state, result.winner)} advances`, `${name(state, result.winner)} postupuje`)}</Chip>
                   )}
                 </span>
               </div>
@@ -253,7 +254,7 @@ export function MatchFeedbackScreen({
         <>
           <SnippetCode code={snippet.code} bugTokenId={feedback.bugTokenId} />
           <Panel className="border-rose-400/30 p-4">
-            <SectionTitle>Why it breaks</SectionTitle>
+            <SectionTitle>{t('Why it breaks', 'Proč to nefunguje')}</SectionTitle>
             <p className="mt-2 text-sm leading-6 text-rose-100">{snippet.explanation}</p>
           </Panel>
         </>
@@ -262,7 +263,7 @@ export function MatchFeedbackScreen({
       {isSoloRun(state) && (
         <div className="flex justify-center">
           <Button variant="magenta" onClick={() => conn.host.forceNextRound()}>
-            Next ▸
+            {t('Next ▸', 'Další ▸')}
           </Button>
         </div>
       )}

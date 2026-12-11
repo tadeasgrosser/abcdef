@@ -8,27 +8,28 @@ import { BracketTree } from '../components/BracketTree'
 import { Button, Chip, Panel, SectionTitle } from '../components/ui'
 import type { BotDifficulty } from '../../engine/types'
 import { fmtSec, isSoloRun, name, stageLabel } from '../lib'
+import { t } from '../i18n'
 import { LiveMatchCard, MatchFeedbackScreen } from './MatchScreens'
 import { TeacherReport } from './TeacherReport'
 
 function forceLabel(state: TournamentState): string {
   switch (state.stage) {
     case 'qualifier':
-      return 'Force End Round'
+      return t('Force End Round', 'Vynutit konec kola')
     case 'qualifier-feedback':
       return state.round && state.round.index + 1 < state.config.qualifierRounds
-        ? 'Next Round'
-        : 'Finish Qualifier'
+        ? t('Next Round', 'Další kolo')
+        : t('Finish Qualifier', 'Ukončit kvalifikaci')
     case 'leaderboard':
-      return 'Start Knockout Bracket'
+      return t('Start Knockout Bracket', 'Spustit pavouk')
     case 'bracket':
-      return 'Start Round'
+      return t('Start Round', 'Spustit kolo')
     case 'match':
-      return 'End Round'
+      return t('End Round', 'Ukončit kolo')
     case 'match-feedback':
-      return 'Continue'
+      return t('Continue', 'Pokračovat')
     default:
-      return 'Force Next'
+      return t('Force Next', 'Vynutit další')
   }
 }
 
@@ -44,12 +45,12 @@ export function HostPanel({
   return (
     <div className="space-y-4 rise">
       <Panel className="p-5 text-center">
-        <SectionTitle>Room code</SectionTitle>
+        <SectionTitle>{t('Room code', 'Kód místnosti')}</SectionTitle>
         <p className="mt-2 text-5xl font-black tracking-[0.3em] text-cyan-300">
           {state.roomCode}
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-          <Chip tone="cyan">{state.joinOrder.length} players</Chip>
+          <Chip tone="cyan">{t(`${state.joinOrder.length} players`, `${state.joinOrder.length} hráčů`)}</Chip>
           <Chip tone="magenta">{stageLabel(state)}</Chip>
           {state.timeScale !== 1 && <Chip tone="amber">{state.timeScale}x speed</Chip>}
         </div>
@@ -64,22 +65,21 @@ export function HostPanel({
               />
             </div>
             <p className="text-center text-xs text-slate-500">
-              Students scan this (or enter the code manually) — the code is
-              pre-filled for them.
+              {t('Students scan this (or enter the code manually) — the code is pre-filled for them.', 'Studenti to naskenují (nebo zadají kód ručně) — kód je předvyplněný.')}
             </p>
           </div>
         )}
       </Panel>
 
       <Panel className="p-4">
-        <SectionTitle>Host controls</SectionTitle>
+        <SectionTitle>{t('Host controls', 'Ovládání hostitele')}</SectionTitle>
         <div className="mt-3 flex flex-wrap gap-2">
           {stage === 'lobby' && (
             <>
               {isSoloRun(state) && (
                 <>
-                  <Button onClick={() => conn.host.addBots(5)}>+5 Bots</Button>
-                  <Button onClick={() => conn.host.addBots(6)}>+6 Bots</Button>
+                  <Button onClick={() => conn.host.addBots(5)}>+5 {t('Bots', 'botů')}</Button>
+                  <Button onClick={() => conn.host.addBots(6)}>+6 {t('Bots', 'botů')}</Button>
                 </>
               )}
               <Button
@@ -87,7 +87,7 @@ export function HostPanel({
                 disabled={state.joinOrder.length < 2}
                 onClick={() => conn.host.startQualifier()}
               >
-                Start 5-Round Qualifier
+                {t(`Start ${state.config.qualifierRounds}-Round Qualifier`, `Spustit kvalifikaci (${state.config.qualifierRounds} kola)`)}
               </Button>
             </>
           )}
@@ -101,14 +101,19 @@ export function HostPanel({
               {forceLabel(state)}
             </Button>
           )}
+          {stage !== 'lobby' && (
+            <Button variant="lime" onClick={() => conn.host.rematch()}>
+              {t('Rematch', 'Odveta')}
+            </Button>
+          )}
           <Button variant="rose" onClick={() => conn.host.reset()}>
-            Reset Tournament
+            {t('Reset Tournament', 'Nový turnaj')}
           </Button>
         </div>
         {stage === 'lobby' && isSoloRun(state) && (
           <div className="mt-4">
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Bot difficulty (applies to bots added from now on)
+              {t('Bot difficulty (applies to bots added from now on)', 'Obtížnost botů (platí pro boty přidané od teď)')}
             </div>
             <div className="mt-2 flex gap-2">
               {(['easy', 'medium', 'hard'] as BotDifficulty[]).map((d) => (
@@ -117,7 +122,7 @@ export function HostPanel({
                   variant={state.botDifficulty === d ? 'cyan' : 'ghost'}
                   onClick={() => conn.host.setBotDifficulty(d)}
                 >
-                  {d[0].toUpperCase() + d.slice(1)}
+                  {d === 'easy' ? t('Easy', 'Lehká') : d === 'medium' ? t('Medium', 'Střední') : t('Hard', 'Těžká')}
                 </Button>
               ))}
             </div>
@@ -126,7 +131,7 @@ export function HostPanel({
         {stage === 'lobby' && (
           <div className="mt-4">
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Bug categories ({state.enabledCategories.length}/5)
+              {t(`Bug categories (${state.enabledCategories.length}/5)`, `Kategorie chyb (${state.enabledCategories.length}/5)`)}
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
               {SNIPPET_CATEGORIES.map((cat) => {
@@ -149,7 +154,7 @@ export function HostPanel({
                         : 'border-white/10 bg-white/[0.02] text-slate-500 hover:border-white/25'
                     }`}
                   >
-                    {cat.label} · {count}
+                    {t(cat.label, cat.labelCs)} · {count}
                   </button>
                 )
               })}
@@ -162,26 +167,26 @@ export function HostPanel({
               variant={state.botPlay ? 'lime' : 'ghost'}
               onClick={() => conn.host.setBotPlay(!state.botPlay)}
             >
-              Simulate Bot Clicks: {state.botPlay ? 'ON' : 'OFF'}
+              {state.botPlay ? 'ON' : 'OFF'}: {t('Simulate Bot Clicks', 'Simulovat kliky botů')}
             </Button>
           )}
           <Button
             variant={state.timeScale !== 1 ? 'amber' : 'ghost'}
             onClick={() => conn.host.setTimeScale(state.timeScale === 1 ? 4 : 1)}
           >
-            Turbo 4x: {state.timeScale !== 1 ? 'ON' : 'OFF'}
+            {t('Turbo 4x', 'Turbo 4x')}: {state.timeScale !== 1 ? 'ON' : 'OFF'}
           </Button>
         </div>
         <p className="mt-3 text-xs text-slate-500">
-          Rules: {state.config.qualifierRounds} rounds · {state.config.qualifierLimitMs / 1000}s
-          timer · +{state.config.penaltyMs / 1000}s per wrong click ·{' '}
-          {state.config.lockoutMs / 1000}s lockout · cap {state.config.misclickCap} misclicks ·
-          duels {state.config.duelLimitMs / 1000}s
+          {t('Rules', 'Pravidla')}: {state.config.qualifierRounds} {t('rounds', 'kol')} · {state.config.qualifierLimitMs / 1000}s
+          {t(' timer', ' čas')} · +{state.config.penaltyMs / 1000}s {t('per wrong click', 'za špatný klik')} ·{' '}
+          {state.config.lockoutMs / 1000}s {t('lockout', 'blokování')} · {t('cap', 'limit')} {state.config.misclickCap} {t('misclicks', 'omylů')} ·
+          {t('duels', 'duely')} {state.config.duelLimitMs / 1000}s
         </p>
       </Panel>
 
       <Panel className="p-4">
-        <SectionTitle>Players</SectionTitle>
+        <SectionTitle>{t('Players', 'Hráči')}</SectionTitle>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {state.joinOrder.map((id) => (
             <div
@@ -191,7 +196,7 @@ export function HostPanel({
               <span className={id === state.humanId ? 'font-bold text-cyan-300' : 'text-slate-300'}>
                 {name(state, id)}
               </span>
-              {state.players[id].isBot && <Chip tone="magenta">Bot</Chip>}
+              {state.players[id].isBot && <Chip tone="magenta">{t('Bot', 'Bot')}</Chip>}
             </div>
           ))}
         </div>
@@ -204,7 +209,7 @@ export function HostPanel({
 
       {state.bracket && (
         <Panel className="p-4">
-          <SectionTitle>Knockout bracket</SectionTitle>
+          <SectionTitle>{t('Knockout bracket', 'Vyřazovací pavouk')}</SectionTitle>
           <div className="mt-3">
             <BracketTree state={state} />
           </div>
@@ -212,7 +217,7 @@ export function HostPanel({
       )}
 
       <Panel className="p-4">
-        <SectionTitle>Arena feed</SectionTitle>
+        <SectionTitle>{t('Arena feed', 'Aréna — průběh')}</SectionTitle>
         <div className="mt-3 max-h-60 space-y-1 overflow-y-auto text-xs">
           {state.log.map((entry) => (
             <div key={entry.id} className="flex gap-2 text-slate-400">

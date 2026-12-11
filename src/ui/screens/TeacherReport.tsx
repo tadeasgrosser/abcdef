@@ -1,9 +1,11 @@
 import type { TournamentState } from '../../engine/types'
 import { SNIPPETS } from '../../config/snippets'
-import { categoryLabel } from '../../engine/categories'
+import { SNIPPET_CATEGORIES, categoryLabel } from '../../engine/categories'
 import { tokenizePython } from '../../engine/pythonTokens'
 import type { Snippet } from '../../engine/types'
 import { Panel, SectionTitle } from '../components/ui'
+import { name } from '../lib'
+import { t } from '../i18n'
 
 function tokenText(snippet: Snippet, tokenId: string): string {
   const match = /^L(\d+):T(\d+)$/.exec(tokenId)
@@ -95,22 +97,62 @@ function categoryStats(state: TournamentState): {
   return { stats, total, duelsMisclicks }
 }
 
+/** Misclicks per player per category (qualifier + duels), for the per-student table. */
+function studentCategoryStats(state: TournamentState): Map<string, Map<string, number>> {
+  const table = new Map<string, Map<string, number>>()
+  for (const id of state.joinOrder) table.set(id, new Map())
+  const bump = (playerId: string, snippetId: string, count: number) => {
+    const snippet = SNIPPETS.find((s) => s.id === snippetId)
+    if (!snippet) return
+    const row = table.get(playerId)
+    if (!row) return
+    row.set(snippet.category, (row.get(snippet.category) ?? 0) + count)
+  }
+  for (const round of state.rounds) {
+    for (const [playerId, result] of Object.entries(round.results)) {
+      bump(playerId, round.snippetId, result.misclicks)
+    }
+  }
+  if (state.bracket) {
+    for (const round of state.bracket.rounds) {
+      for (const match of round) {
+        for (const game of match.games) {
+          for (const [playerId, count] of Object.entries(game.misclicks)) {
+            bump(playerId, game.snippetId, count)
+          }
+        }
+      }
+    }
+  }
+  return table
+}
+
+function cellTone(count: number): string {
+  if (count >= 6) return 'text-rose-300 font-bold'
+  if (count >= 3) return 'text-amber-300 font-semibold'
+  if (count > 0) return 'text-slate-300'
+  return 'text-slate-700'
+}
+
 export function TeacherReport({ state }: { state: TournamentState }) {
   const heat = heatEntries(state)
   const { stats, total, duelsMisclicks } = categoryStats(state)
   if (total === 0) return null
 
   const top = stats[0]
+  const students = studentCategoryStats(state)
+  const columns = SNIPPET_CATEGORIES.filter((c) => state.enabledCategories.includes(c.id))
 
   return (
     <div className="space-y-4">
       <Panel className="border-amber-400/30 p-4">
-        <SectionTitle>Teacher report — what to review</SectionTitle>
+        <SectionTitle>{t('Teacher report — what to review', 'Report pro učitele — co zopakovat')}</SectionTitle>
         {top && (
           <p className="mt-3 text-sm text-amber-200">
-            Start your review with <span className="font-bold">{top.label}</span> — it caused{' '}
-            {Math.round(top.share * 100)}% of all {total} misclicks.
-            {duelsMisclicks > 0 && ` (plus ${duelsMisclicks} in duels)`}
+            {t('Start your review with', 'Začni opakování s kategorií')}{' '}
+            <span className="font-bold">{top.label}</span> —{' '}
+            {t(`it caused ${Math.round(top.share * 100)}% of all ${total} misclicks.`, `způsobila ${Math.round(top.share * 100)} % všech ${total} omylů.`)}
+            {duelsMisclicks > 0 && ` (${t(`plus ${duelsMisclicks} in duels`, `plus ${duelsMisclicks} v duelech`)})`}
           </p>
         )}
         <div className="mt-3 space-y-2">
@@ -131,11 +173,71 @@ export function TeacherReport({ state }: { state: TournamentState }) {
         </div>
       </Panel>
 
+      {columns.length > 0 && (
+        <Panel className="p-4">
+          <SectionTitle>{t('Per student — misclicks by category', 'Podle studentů — omyly podle kategorie')}</SectionTitle>
+          <p className="mt-2 text-xs text-slate-500">
+            {t('Who struggles where: misclick counts per category, qualifier + duels combined.', 'Kdo bojuje s čím: počty omylů podle kategorie, kvalifikace + duely dohromady.')}
+          </p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[480px] border-collapse text-xs">
+              <thead>
+                <tr className="text-left text-slate-500">
+                  <th className="px-2 py-1.5 font-semibold uppercase tracking-wider">
+                    {t('Student', 'Student')}
+                  </th>
+                  {columns.map((col) => (
+                    <th key={col.id} className="px-2 py-1.5 text-center font-semibold uppercase tracking-wider">
+                      {t(col.label, col.labelCs)}
+                    </th>
+                  ))}
+                  <th className="px-2 py-1.5 text-center font-semibold uppercase tracking-wider">
+                    {t('Total', 'Celkem')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.joinOrder.map((id) => {
+                  const row = students.get(id)
+                  const values = columns.map((col) => row?.get(col.id) ?? 0)
+                  const sum = values.reduce((a, b) => a + b, 0)
+                  return (
+                    <tr
+                      key={id}
+                      className={`border-t border-white/5 ${id === state.humanId ? 'bg-cyan-500/5' : ''}`}
+                    >
+                      <td className="px-2 py-1.5">
+                        <span className={id === state.humanId ? 'font-bold text-cyan-300' : 'text-slate-300'}>
+                          {name(state, id)}
+                        </span>
+                        {state.players[id]?.isBot && (
+                          <span className="ml-1.5 text-[10px] uppercase text-fuchsia-400/80">
+                            {t('bot', 'bot')}
+                          </span>
+                        )}
+                      </td>
+                      {values.map((count, i) => (
+                        <td key={columns[i].id} className={`px-2 py-1.5 text-center tabular-nums ${cellTone(count)}`}>
+                          {count > 0 ? count : '·'}
+                        </td>
+                      ))}
+                      <td className="px-2 py-1.5 text-center font-bold tabular-nums text-slate-200">
+                        {sum > 0 ? sum : '·'}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
+
       {heat.length > 0 && (
         <Panel className="p-4">
-          <SectionTitle>Misclick heat map — tokens players fell for</SectionTitle>
+          <SectionTitle>{t('Misclick heat map — tokens players fell for', 'Teplotní mapa omylů — tokeny, na které hráči klikli')}</SectionTitle>
           <p className="mt-2 text-xs text-slate-500">
-            Wrong tokens clicked most often across all qualifier rounds.
+            {t('Wrong tokens clicked most often across all qualifier rounds.', 'Nejčastěji kliknuté špatné tokeny napříč všemi koly kvalifikace.')}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {heat.map((entry) => (

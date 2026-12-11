@@ -1,4 +1,5 @@
 import type { TournamentState } from '../../engine/types'
+import { t } from '../i18n'
 import { Chip, Panel, SectionTitle } from '../components/ui'
 
 export function LobbyScreen({ state }: { state: TournamentState }) {
@@ -8,9 +9,9 @@ export function LobbyScreen({ state }: { state: TournamentState }) {
   return (
     <div className="flex justify-center py-8">
       <Panel className="w-full max-w-md p-6 rise">
-        <SectionTitle>Lobby</SectionTitle>
+        <SectionTitle>{t('Lobby', 'Čekárna')}</SectionTitle>
         <p className="mt-2 text-sm text-slate-400">
-          Waiting for the host to start the 5-round qualifier.
+          {t('Waiting for the host to start the qualifier.', 'Čeká se, až vedoucí spustí kvalifikaci.')}
         </p>
         <div className="mt-5 space-y-1.5">
           {state.joinOrder.map((id, index) => (
@@ -23,16 +24,15 @@ export function LobbyScreen({ state }: { state: TournamentState }) {
                 {id === state.humanId && ' (you)'}
               </span>
               {state.players[id].isBot ? (
-                <Chip tone="magenta">Bot</Chip>
+                <Chip tone="magenta">{t('Bot', 'Bot')}</Chip>
               ) : (
-                <Chip tone="lime">Player {index + 1}</Chip>
+                <Chip tone="lime">{t('Player', 'Hráč')} {index + 1}</Chip>
               )}
             </div>
           ))}
         </div>
         <p className="mt-4 text-center text-xs text-slate-500">
-          {humans.length} human{humans.length === 1 ? '' : 's'} · {bots.length} bot
-          {bots.length === 1 ? '' : 's'} in the room
+          {humans.length} {t(humans.length === 1 ? 'human' : 'humans', humans.length === 1 ? 'člověk' : 'lidí')} · {bots.length} bot{bots.length === 1 ? '' : 'ů'} {t('in the room', 'v místnosti')}
         </p>
       </Panel>
     </div>

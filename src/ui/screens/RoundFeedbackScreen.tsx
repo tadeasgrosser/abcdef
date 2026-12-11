@@ -5,6 +5,7 @@ import { categoryLabel } from '../../engine/categories'
 import { SnippetCode } from '../components/SnippetCode'
 import { Button, Chip, Panel, SectionTitle } from '../components/ui'
 import { fmtSec, isSoloRun, name } from '../lib'
+import { t } from '../i18n'
 
 export function RoundFeedbackScreen({
   state,
@@ -28,11 +29,13 @@ export function RoundFeedbackScreen({
       <Panel className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Chip tone="rose">Bug revealed</Chip>
+            <Chip tone="rose">{t('Bug revealed', 'Bug odhalen')}</Chip>
             <Chip tone="magenta">{categoryLabel(snippet.category)}</Chip>
           </div>
           <span className="text-xs text-slate-400">
-            {isSoloRun(state) ? 'Press Next to continue' : 'Host presses Next to continue'}
+            {isSoloRun(state)
+              ? t('Press Next to continue', 'Pokračuj tlačítkem Další')
+              : t('Host presses Next to continue', 'Vedoucí pokračuje tlačítkem Další')}
           </span>
         </div>
       </Panel>
@@ -40,12 +43,12 @@ export function RoundFeedbackScreen({
       <SnippetCode code={snippet.code} bugTokenId={feedback.bugTokenId} />
 
       <Panel className="border-rose-400/30 p-4">
-        <SectionTitle>Why it breaks</SectionTitle>
+        <SectionTitle>{t('Why it breaks', 'Proč to nefunguje')}</SectionTitle>
         <p className="mt-2 text-sm leading-6 text-rose-100">{snippet.explanation}</p>
       </Panel>
 
       <Panel className="p-4">
-        <SectionTitle>Round times</SectionTitle>
+        <SectionTitle>{t('Round times', 'Časy kola')}</SectionTitle>
         <div className="mt-3 space-y-1.5">
           {sorted.map((id, index) => {
             const result = round.results[id]
@@ -83,7 +86,7 @@ export function RoundFeedbackScreen({
       {isSoloRun(state) && (
         <div className="flex justify-center">
           <Button variant="magenta" onClick={() => conn.host.forceNextRound()}>
-            Next ▸
+            {t('Next ▸', 'Další ▸')}
           </Button>
         </div>
       )}

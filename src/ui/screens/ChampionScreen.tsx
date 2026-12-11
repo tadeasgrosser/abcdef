@@ -3,7 +3,8 @@ import type { GameConnection } from '../../engine/transport/GameConnection'
 import type { TournamentState } from '../../engine/types'
 import { BracketTree } from '../components/BracketTree'
 import { Button, Chip, Panel, SectionTitle } from '../components/ui'
-import { ceremonyStats, name } from '../lib'
+import { ceremonyStats, isSoloRun, name } from '../lib'
+import { t } from '../i18n'
 
 const CONFETTI_COLORS = ['#22d3ee', '#e879f9', '#fbbf24', '#a3e635', '#f87171', '#818cf8']
 
@@ -61,20 +62,27 @@ export function ChampionScreen({
       <Confetti />
       <Panel className="p-10 text-center">
         <p className="text-4xl">🏆</p>
-        <SectionTitle>Tournament champion</SectionTitle>
+        <SectionTitle>{t('Tournament champion', 'Šampion turnaje')}</SectionTitle>
         <p className="mt-3 bg-gradient-to-r from-cyan-300 via-fuchsia-400 to-amber-300 bg-clip-text text-4xl font-black text-transparent">
           {name(state, champion)}
         </p>
         <p className="mt-2 text-sm text-slate-400">
-          Survived the qualifier and won the knockout bracket.
+          {t('Survived the qualifier and won the knockout bracket.', 'Přežil kvalifikaci a vyhrál vyřazovací pavouk.')}
         </p>
         <div className="mt-4 flex justify-center gap-2">
-          <Chip tone="cyan">Bug Hunter</Chip>
-          <Chip tone="magenta">Python Certified</Chip>
+          <Chip tone="cyan">{t('Bug Hunter', 'Lovec chyb')}</Chip>
+          <Chip tone="magenta">{t('Python Certified', 'Python certifikován')}</Chip>
         </div>
-        <Button className="mt-6" variant="ghost" onClick={() => conn.host.reset()}>
-          Play Again
-        </Button>
+        <div className="mt-6 flex justify-center gap-2">
+          {isSoloRun(state) && (
+            <Button variant="magenta" onClick={() => conn.host.rematch()}>
+              {t('Rematch ▸', 'Odvetu ▸')}
+            </Button>
+          )}
+          <Button variant="ghost" onClick={() => conn.host.reset()}>
+            {t('Play Again', 'Hrát znovu')}
+          </Button>
+        </div>
       </Panel>
 
       {stats.length > 0 && (
@@ -83,9 +91,9 @@ export function ChampionScreen({
             <Panel key={stat.label} className="p-4 text-center">
               <p className="text-2xl">{stat.emoji}</p>
               <p className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-400">
-                {stat.label}
+                {t(stat.label, stat.labelCs)}
               </p>
-              <p className="mt-1 text-lg font-black text-cyan-200">{stat.value}</p>
+              <p className="mt-1 text-lg font-black text-cyan-200">{t(stat.value, stat.valueCs)}</p>
               {stat.playerName && (
                 <p className="mt-0.5 text-sm text-slate-300">{stat.playerName}</p>
               )}
@@ -96,7 +104,7 @@ export function ChampionScreen({
 
       {state.bracket && (
         <Panel className="p-4">
-          <SectionTitle>Final bracket</SectionTitle>
+          <SectionTitle>{t('Final bracket', 'Finální pavouk')}</SectionTitle>
           <div className="mt-3">
             <BracketTree state={state} />
           </div>

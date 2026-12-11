@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { GameConnection } from '../../engine/transport/GameConnection'
 import { createWebSocketConnection } from '../../engine/transport/WsGameConnection'
 import { validateNickname } from '../../engine/nickname'
+import { t } from '../i18n'
 import { Button, Panel, SectionTitle } from '../components/ui'
 
 export function JoinScreen({
@@ -54,7 +55,7 @@ export function JoinScreen({
         }
       }
     } catch {
-      setError('Could not connect to the room. Check the code and try again.')
+      setError(t('Could not connect to the room. Check the code and try again.', 'Nepodařilo se připojit. Zkontroluj kód a zkus to znovu.'))
     } finally {
       setBusy(false)
     }
@@ -63,12 +64,12 @@ export function JoinScreen({
   return (
     <div className="flex justify-center py-8">
       <Panel className="w-full max-w-md p-6 rise">
-        <SectionTitle>Enter the arena</SectionTitle>
+        <SectionTitle>{t('Enter the arena', 'Vstup do arény')}</SectionTitle>
         <p className="mt-2 text-sm text-slate-400">
-          Spot the bug in broken Python code. Fastest clicker wins.
+          {t('Spot the bug in broken Python code. Fastest clicker wins.', 'Najdi bug v rozbitém Python kódu. Nejrychlejší klikáč vyhrává.')}
         </p>
         <label className="mt-6 block text-xs font-bold uppercase tracking-widest text-slate-400">
-          Room code
+          {t('Room code', 'Kód místnosti')}
         </label>
         <input
           value={code}
@@ -78,7 +79,7 @@ export function JoinScreen({
           className="mt-1 w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-center text-2xl font-bold tracking-[0.5em] text-cyan-200 outline-none placeholder:text-slate-600 focus:border-cyan-400/60"
         />
         <label className="mt-4 block text-xs font-bold uppercase tracking-widest text-slate-400">
-          Nickname
+          {t('Nickname', 'Přezdívka')}
         </label>
         <input
           value={nickname}
@@ -93,10 +94,10 @@ export function JoinScreen({
           </p>
         )}
         <Button className="mt-5 w-full" disabled={busy} onClick={() => void submit()}>
-          {busy ? 'Connecting…' : 'Join Lobby'}
+          {busy ? t('Connecting…', 'Připojuji…') : t('Join Lobby', 'Do místnosti')}
         </Button>
         <p className="mt-4 text-center text-xs text-slate-500">
-          Ask your teacher for the 5-letter room code.
+          {t('Ask your teacher for the 5-letter room code.', 'Kód místnosti (5 písmen) ti dá učitel.')}
         </p>
       </Panel>
     </div>
