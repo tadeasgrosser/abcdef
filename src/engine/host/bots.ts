@@ -25,7 +25,7 @@ const DIFFICULTY_RANGES: Record<BotDifficulty, {
   jitter: [number, number]
   misclick: [number, number]
 }> = {
-  easy: { reaction: [13500, 7500], jitter: [0, 0], misclick: [0.35, 0.25] },
+  easy: { reaction: [6750, 2250], jitter: [0, 0], misclick: [0.15, 0.15] },
   medium: { reaction: [4750, 1250], jitter: [0, 0], misclick: [0.05, 0.2] },
   hard: { reaction: [3000, 1000], jitter: [0, 0], misclick: [0.02, 0.06] },
 }
