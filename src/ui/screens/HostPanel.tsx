@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { SnippetCategory } from '../../engine/types'
 import type { GameConnection } from '../../engine/transport/GameConnection'
 import type { TournamentState } from '../../engine/types'
@@ -41,14 +42,41 @@ export function HostPanel({
   conn: GameConnection
 }) {
   const stage = state.stage
+  const [zoomed, setZoomed] = useState(false)
 
   return (
     <div className="space-y-4 rise">
+      {zoomed && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-black/85 p-6 backdrop-blur-sm"
+          onClick={() => setZoomed(false)}
+        >
+          <QRCodeSVG
+            value={`${location.origin}/?code=${state.roomCode}`}
+            size={340}
+            level="M"
+            fgColor="#04060c"
+            bgColor="#ffffff"
+            className="rounded-2xl bg-white p-4"
+          />
+          <p className="text-7xl font-black tracking-[0.3em] text-cyan-300 sm:text-8xl">
+            {state.roomCode}
+          </p>
+          <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+            {t('Click anywhere to close', 'Klikni kamkoli pro zavření')}
+          </p>
+        </div>
+      )}
       <Panel className="p-5 text-center">
         <SectionTitle>{t('Room code', 'Kód místnosti')}</SectionTitle>
-        <p className="mt-2 text-5xl font-black tracking-[0.3em] text-cyan-300">
+        <button
+          type="button"
+          onClick={() => setZoomed(true)}
+          title={t('Click to enlarge', 'Klikni pro zvětšení')}
+          className="mx-auto mt-2 block cursor-zoom-in rounded-lg text-5xl font-black tracking-[0.3em] text-cyan-300 transition hover:text-cyan-200"
+        >
           {state.roomCode}
-        </p>
+        </button>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
           <Chip tone="cyan">{t(`${state.joinOrder.length} players`, `${state.joinOrder.length} hráčů`)}</Chip>
           <Chip tone="magenta">{stageLabel(state)}</Chip>
@@ -56,16 +84,21 @@ export function HostPanel({
         </div>
         {state.stage === 'lobby' && (
           <div className="mt-5 flex flex-col items-center gap-2">
-            <div className="rounded-xl border border-white/10 bg-white p-3">
+            <button
+              type="button"
+              onClick={() => setZoomed(true)}
+              title={t('Click to enlarge', 'Klikni pro zvětšení')}
+              className="cursor-zoom-in rounded-xl border border-white/10 bg-white p-3 transition hover:ring-2 hover:ring-cyan-400/60"
+            >
               <QRCodeSVG
                 value={`${location.origin}/?code=${state.roomCode}`}
                 size={148}
                 level="M"
                 fgColor="#04060c"
               />
-            </div>
+            </button>
             <p className="text-center text-xs text-slate-500">
-              {t('Students scan this (or enter the code manually) — the code is pre-filled for them.', 'Studenti to naskenují (nebo zadají kód ručně) — kód je předvyplněný.')}
+              {t('Students scan this (or enter the code manually) — the code is pre-filled for them. Click the code or QR to enlarge.', 'Studenti to naskenují (nebo zadají kód ručně) — kód je předvyplněný. Klikni na kód nebo QR pro zvětšení.')}
             </p>
           </div>
         )}
