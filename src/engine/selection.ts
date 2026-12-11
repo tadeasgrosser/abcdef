@@ -2,7 +2,8 @@ import type { Snippet } from './types'
 
 /**
  * Picks snippets for a tournament, avoiding reuse until the pool is exhausted.
- * Qualifier rounds ramp difficulty 1 -> 3 across the rounds.
+ * Each category holds 18 quick bugs and 2 tough ones; the qualifier plays four
+ * quick rounds and finishes on a tough bug.
  */
 export class SnippetPool {
   private used = new Set<string>()
@@ -23,12 +24,15 @@ export class SnippetPool {
     return pick
   }
 
+  /**
+   * Rounds 1..N-1 draw quick bugs (difficulty 1); the final round draws one of
+   * the tough ones (difficulty 3) that takes a medium-level student ~10-15s.
+   */
   pickQualifier(roundIndex: number, totalRounds: number): Snippet | null {
-    const ratio = totalRounds <= 1 ? 1 : roundIndex / (totalRounds - 1)
-    const target = Math.min(3, Math.max(1, 1 + Math.floor(ratio * 3))) as 1 | 2 | 3
+    const hard = roundIndex === totalRounds - 1
+    const target = hard ? 3 : 1
     const exact = this.items.filter((s) => s.difficulty === target)
-    const near = this.items.filter((s) => Math.abs(s.difficulty - target) === 1)
-    return this.take(exact.length > 0 ? exact : near.length > 0 ? near : this.items)
+    return this.take(exact.length > 0 ? exact : this.items)
   }
 
   pickMatch(): Snippet | null {
