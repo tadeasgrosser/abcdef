@@ -166,7 +166,7 @@ export function MatchScreen({
       <p className="text-center text-xs text-slate-500">
         {myMatch
           ? 'First correct click wins the game. Wrong click = 1.5s lockout.'
-          : 'You are out of the bracket — find the bug for fun, it will not count.'}
+          : 'You are out of the bracket — find the bug for fun; your time does not count and the round stays open until you find it (or time runs out).'}
       </p>
     </div>
   )

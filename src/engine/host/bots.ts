@@ -25,9 +25,9 @@ const DIFFICULTY_RANGES: Record<BotDifficulty, {
   jitter: [number, number]
   misclick: [number, number]
 }> = {
-  easy: { reaction: [2600, 2400], jitter: [900, 800], misclick: [0.35, 0.25] },
-  medium: { reaction: [1400, 1800], jitter: [400, 900], misclick: [0.05, 0.2] },
-  hard: { reaction: [650, 750], jitter: [200, 350], misclick: [0.02, 0.06] },
+  easy: { reaction: [13500, 7500], jitter: [0, 0], misclick: [0.35, 0.25] },
+  medium: { reaction: [4750, 1250], jitter: [0, 0], misclick: [0.05, 0.2] },
+  hard: { reaction: [3000, 1000], jitter: [0, 0], misclick: [0.02, 0.06] },
 }
 
 export function makeBot(
@@ -82,11 +82,7 @@ export function scheduleDuelActions(
   startAt: number,
   rng: () => number,
 ): BotAction[] {
-  const skill: BotSkill = {
-    ...bot.skill,
-    reactionMeanMs: bot.skill.reactionMeanMs + 800,
-  }
-  const first = startAt + sampleReaction(skill, rng)
+  const first = startAt + sampleReaction(bot.skill, rng)
   if (rng() >= bot.skill.misclickChance) {
     return [{ playerId: bot.player.id, at: first, correct: true }]
   }

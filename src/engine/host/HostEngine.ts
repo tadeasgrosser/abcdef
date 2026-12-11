@@ -754,6 +754,7 @@ export class HostEngine {
     } else if (tokenId === live.bugTokenId && !live.funSolved.includes(playerId)) {
       live.funSolved.push(playerId)
       this.log(`${this.name(playerId)} solved it too — for glory, not points`)
+      this.maybeCompleteStep()
     }
     this.emit()
   }
@@ -761,9 +762,28 @@ export class HostEngine {
   private maybeCompleteStep(): void {
     const live = this.state.liveRound
     if (!live || this.state.stage !== 'match') return
-    if (this.liveMatches().every((m) => live.outcomes[m.id])) {
-      this.completeStep()
+    if (!this.liveMatches().every((m) => live.outcomes[m.id])) return
+    if (!this.funHuntersDone()) return
+    this.completeStep()
+  }
+
+  /**
+   * Solving for fun must not depend on the competitors: the step stays open
+   * until every human who is not paired up has solved (or the deadline ends
+   * the step). Bots never block - they either compete or are ignored.
+   */
+  private funHuntersDone(): boolean {
+    const live = this.state.liveRound
+    if (!live) return true
+    const competitors = new Set(
+      this.liveMatches().flatMap((m) => [m.playerA, m.playerB]),
+    )
+    for (const id of this.state.joinOrder) {
+      if (this.state.players[id]?.isBot) continue
+      if (competitors.has(id)) continue
+      if (!live.funSolved.includes(id)) return false
     }
+    return true
   }
 
   private completeStep(): void {
