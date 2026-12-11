@@ -23,11 +23,6 @@ import { HostPanel } from './ui/screens/HostPanel'
 type View = 'player' | 'host'
 type Purpose = 'host' | 'solo' | null
 
-const VIEWS: { id: View; label: string }[] = [
-  { id: 'player', label: 'Player' },
-  { id: 'host', label: 'Host' },
-]
-
 function Connecting({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex justify-center py-24">
@@ -100,12 +95,13 @@ export default function App() {
   const [entry, setEntry] = useState<'landing' | 'host-setup' | 'app'>('landing')
   const [purpose, setPurpose] = useState<Purpose>(null)
   const [muted, setMuted] = useState(isMuted)
-  const [hostCode] = useState(storedHostCode)
+  const [hostCode, setHostCode] = useState(storedHostCode)
   const state = useGame(conn)
   useSoundFx(state)
 
   const startHost = () => {
-    const { conn: next } = newRoomConnection()
+    const { conn: next, code } = newRoomConnection()
+    setHostCode(code)
     setPurpose('host')
     setConn(next)
     setView('host')
@@ -114,6 +110,7 @@ export default function App() {
 
   const startSolo = () => {
     const { conn: next, code } = newRoomConnection()
+    setHostCode(code)
     setPurpose('solo')
     setSoloCode(code)
     setConn(next)
@@ -126,6 +123,14 @@ export default function App() {
     setConn(null)
     setView('player')
     setEntry('app')
+  }
+
+  const backToMenu = () => {
+    setConn(null)
+    setPurpose(null)
+    setSoloCode(null)
+    setView('player')
+    setEntry('landing')
   }
 
   const returnToHost = () => {
@@ -157,6 +162,16 @@ export default function App() {
       <div className="relative mx-auto max-w-5xl px-4 py-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
+            {entry !== 'landing' && (
+              <button
+                type="button"
+                onClick={backToMenu}
+                className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-slate-300 transition hover:bg-white/10"
+                title="Back to menu"
+              >
+                ← Back
+              </button>
+            )}
             <h1 className="bg-gradient-to-r from-cyan-300 to-fuchsia-400 bg-clip-text text-xl font-black uppercase tracking-[0.2em] text-transparent">
               PyBug Arena
             </h1>
@@ -176,23 +191,6 @@ export default function App() {
             >
               {muted ? '🔇' : '🔊'}
             </button>
-            {entry === 'app' && state && (
-              <nav className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
-                {VIEWS.map((v) => (
-                  <button
-                    key={v.id}
-                    onClick={() => setView(v.id)}
-                    className={`rounded-md px-3 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
-                      view === v.id
-                        ? 'bg-cyan-500/25 text-cyan-200'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {v.label}
-                  </button>
-                ))}
-              </nav>
-            )}
           </div>
         </header>
 
@@ -211,23 +209,23 @@ export default function App() {
                 conn={conn}
                 solo={purpose === 'solo'}
                 onContinue={() => continueSetup(conn)}
-                onBack={() => setEntry('landing')}
+                onBack={backToMenu}
               />
             ) : (
-              <Connecting onBack={() => setEntry('landing')} />
+              <Connecting onBack={backToMenu} />
             )
           ) : view === 'host' ? (
             state ? (
               <HostPanel state={state} conn={conn!} />
             ) : (
-              <Connecting onBack={() => setEntry('landing')} />
+              <Connecting onBack={backToMenu} />
             )
           ) : !conn || !state || (!me && purpose !== 'host') ? (
             <JoinScreen conn={conn} onConnect={setConn} />
           ) : state ? (
             <PlayerScreen state={state} conn={conn} />
           ) : (
-            <Connecting onBack={() => setEntry('landing')} />
+            <Connecting onBack={backToMenu} />
           )}
         </main>
       </div>

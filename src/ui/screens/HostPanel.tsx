@@ -6,7 +6,8 @@ import { SNIPPETS } from '../../config/snippets'
 import { SNIPPET_CATEGORIES } from '../../engine/categories'
 import { BracketTree } from '../components/BracketTree'
 import { Button, Chip, Panel, SectionTitle } from '../components/ui'
-import { fmtSec, name, stageLabel } from '../lib'
+import type { BotDifficulty } from '../../engine/types'
+import { fmtSec, isSoloRun, name, stageLabel } from '../lib'
 import { LiveMatchCard, MatchFeedbackScreen } from './MatchScreens'
 import { TeacherReport } from './TeacherReport'
 
@@ -75,8 +76,12 @@ export function HostPanel({
         <div className="mt-3 flex flex-wrap gap-2">
           {stage === 'lobby' && (
             <>
-              <Button onClick={() => conn.host.addBots(5)}>+5 Bots</Button>
-              <Button onClick={() => conn.host.addBots(6)}>+6 Bots</Button>
+              {isSoloRun(state) && (
+                <>
+                  <Button onClick={() => conn.host.addBots(5)}>+5 Bots</Button>
+                  <Button onClick={() => conn.host.addBots(6)}>+6 Bots</Button>
+                </>
+              )}
               <Button
                 variant="magenta"
                 disabled={state.joinOrder.length < 2}
@@ -100,6 +105,24 @@ export function HostPanel({
             Reset Tournament
           </Button>
         </div>
+        {stage === 'lobby' && isSoloRun(state) && (
+          <div className="mt-4">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Bot difficulty (applies to bots added from now on)
+            </div>
+            <div className="mt-2 flex gap-2">
+              {(['easy', 'medium', 'hard'] as BotDifficulty[]).map((d) => (
+                <Button
+                  key={d}
+                  variant={state.botDifficulty === d ? 'cyan' : 'ghost'}
+                  onClick={() => conn.host.setBotDifficulty(d)}
+                >
+                  {d[0].toUpperCase() + d.slice(1)}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
         {stage === 'lobby' && (
           <div className="mt-4">
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -134,12 +157,14 @@ export function HostPanel({
           </div>
         )}
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button
-            variant={state.botPlay ? 'lime' : 'ghost'}
-            onClick={() => conn.host.setBotPlay(!state.botPlay)}
-          >
-            Simulate Bot Clicks: {state.botPlay ? 'ON' : 'OFF'}
-          </Button>
+          {isSoloRun(state) && (
+            <Button
+              variant={state.botPlay ? 'lime' : 'ghost'}
+              onClick={() => conn.host.setBotPlay(!state.botPlay)}
+            >
+              Simulate Bot Clicks: {state.botPlay ? 'ON' : 'OFF'}
+            </Button>
+          )}
           <Button
             variant={state.timeScale !== 1 ? 'amber' : 'ghost'}
             onClick={() => conn.host.setTimeScale(state.timeScale === 1 ? 4 : 1)}

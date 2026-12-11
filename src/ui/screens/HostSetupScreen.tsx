@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { SnippetCategory } from '../../engine/types'
+import type { BotDifficulty, SnippetCategory } from '../../engine/types'
 import type { GameConnection } from '../../engine/transport/GameConnection'
 import { SNIPPETS } from '../../config/snippets'
 import { ALL_CATEGORIES, SNIPPET_CATEGORIES } from '../../engine/categories'
@@ -17,6 +17,7 @@ export function HostSetupScreen({
   onBack: () => void
 }) {
   const [selected, setSelected] = useState<SnippetCategory[]>([...ALL_CATEGORIES])
+  const [difficulty, setDifficulty] = useState<BotDifficulty>('medium')
 
   const toggle = (id: SnippetCategory) => {
     setSelected((prev) =>
@@ -28,6 +29,7 @@ export function HostSetupScreen({
 
   const continueRun = () => {
     conn.host.setCategories(selected)
+    if (solo) conn.host.setBotDifficulty(difficulty)
     onContinue()
   }
 
@@ -70,6 +72,30 @@ export function HostSetupScreen({
             )
           })}
         </div>
+
+        {solo && (
+          <div className="mt-5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Bot difficulty
+            </div>
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {(['easy', 'medium', 'hard'] as BotDifficulty[]).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setDifficulty(d)}
+                  className={`rounded-xl border px-3 py-2 text-sm font-bold capitalize transition ${
+                    difficulty === d
+                      ? 'border-cyan-400/60 bg-cyan-400/10 text-cyan-200'
+                      : 'border-white/10 bg-white/[0.02] text-slate-500 hover:border-white/25'
+                  }`}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <p className="mt-4 text-center text-xs text-slate-500">
           {selected.length}/5 categories · {poolSize} snippets in the pool

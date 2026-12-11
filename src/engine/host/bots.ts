@@ -1,4 +1,4 @@
-import type { Player } from '../types'
+import type { BotDifficulty, Player } from '../types'
 
 export interface BotSkill {
   reactionMeanMs: number
@@ -20,13 +20,30 @@ export interface Bot {
   skill: BotSkill
 }
 
-export function makeBot(index: number, id: string, joinedAt: number, rng: () => number): Bot {
+const DIFFICULTY_RANGES: Record<BotDifficulty, {
+  reaction: [number, number]
+  jitter: [number, number]
+  misclick: [number, number]
+}> = {
+  easy: { reaction: [2600, 2400], jitter: [900, 800], misclick: [0.35, 0.25] },
+  medium: { reaction: [1400, 1800], jitter: [400, 900], misclick: [0.05, 0.2] },
+  hard: { reaction: [650, 750], jitter: [200, 350], misclick: [0.02, 0.06] },
+}
+
+export function makeBot(
+  index: number,
+  id: string,
+  joinedAt: number,
+  rng: () => number,
+  difficulty: BotDifficulty = 'medium',
+): Bot {
   const suffix = index >= BOT_NAMES.length ? `_${Math.floor(index / BOT_NAMES.length) + 1}` : ''
   const name = BOT_NAMES[index % BOT_NAMES.length] + suffix
+  const range = DIFFICULTY_RANGES[difficulty]
   const skill: BotSkill = {
-    reactionMeanMs: 1400 + rng() * 1800,
-    reactionJitterMs: 400 + rng() * 900,
-    misclickChance: 0.05 + rng() * 0.2,
+    reactionMeanMs: range.reaction[0] + rng() * range.reaction[1],
+    reactionJitterMs: range.jitter[0] + rng() * range.jitter[1],
+    misclickChance: range.misclick[0] + rng() * range.misclick[1],
   }
   return {
     player: { id, name, isBot: true, joinedAt },

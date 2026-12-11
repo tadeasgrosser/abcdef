@@ -2,6 +2,8 @@ import type { EngineConfig } from './config'
 
 export type PlayerId = string
 
+export type BotDifficulty = 'easy' | 'medium' | 'hard'
+
 export type SnippetCategory =
   | 'syntax'
   | 'conditionals'
@@ -21,6 +23,9 @@ export interface Snippet {
   bugMatch: string
   /** nth occurrence of bugMatch on the line (0-based, default 0) */
   bugOccurrence?: number
+  /** missing-token bugs: gap index on bugLine where the token should be
+   *  (gap i = before the i-th non-whitespace token; count = end of line) */
+  bugGap?: number
   explanation: string
 }
 
@@ -190,6 +195,7 @@ export interface TournamentState {
   /** spectatorId -> prediction key -> record */
   predictionLog: Record<PlayerId, Record<string, PredictionRecord>>
   botPlay: boolean
+  botDifficulty: BotDifficulty
   log: LogEntry[]
   config: EngineConfig
 }

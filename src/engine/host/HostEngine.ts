@@ -9,11 +9,13 @@ import type {
   StepResult,
   TournamentState,
 } from '../types'
+import type { BotDifficulty } from '../types'
 import type { PyToken } from '../pythonTokens'
 import { DEFAULT_CONFIG, type EngineConfig } from '../config'
 import { generateRoomCode } from '../roomCode'
 import {
   findBugTokenId,
+  nonWhitespaceGapIds,
   nonWhitespaceTokenIds,
   tokenizePython,
 } from '../pythonTokens'
@@ -55,6 +57,7 @@ export class HostEngine {
   private sdResolved = new Set<PlayerId>()
   private sdAttempts = 0
   private rng: () => number
+  private botDifficulty: BotDifficulty = 'medium'
   private snippets: Snippet[]
   private enabledCategories: SnippetCategory[]
   private roomCodeOverride: string | undefined
@@ -217,6 +220,7 @@ export class HostEngine {
       predictions: {},
       predictionLog: {},
       botPlay: BOT_PLAY_DEFAULT,
+      botDifficulty: this.botDifficulty,
       log: [],
       config: this.config,
     }
@@ -248,6 +252,7 @@ export class HostEngine {
     const all: string[] = []
     for (let line = 0; line < tokens.length; line++) {
       all.push(...nonWhitespaceTokenIds(tokens, line))
+      all.push(...nonWhitespaceGapIds(tokens, line))
     }
     const wrong = all.filter((t) => t !== bug)
     if (wrong.length === 0) return null
@@ -291,12 +296,20 @@ export class HostEngine {
     if (this.state.stage !== 'lobby') return
     for (let i = 0; i < n; i++) {
       const id = `b${++this.botSeq}`
-      const bot = makeBot(this.botSeq - 1, id, this.now(), this.rng)
+      const bot = makeBot(this.botSeq - 1, id, this.now(), this.rng, this.botDifficulty)
       this.state.players[id] = bot.player
       this.botSkills.set(id, bot.skill)
       this.state.joinOrder.push(id)
     }
-    this.log(`${n} bot${n === 1 ? '' : 's'} joined the lobby`)
+    this.log(`${n} ${this.botDifficulty} bot${n === 1 ? '' : 's'} joined the lobby`)
+    this.emit()
+  }
+
+  /** Applies to bots added afterwards; lobby only. */
+  setBotDifficulty(difficulty: BotDifficulty): void {
+    if (this.state.stage !== 'lobby') return
+    this.botDifficulty = difficulty
+    this.state.botDifficulty = difficulty
     this.emit()
   }
 

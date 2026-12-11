@@ -1,6 +1,6 @@
 import { HostEngine } from '../src/engine/host/HostEngine'
 import { SNIPPETS } from '../src/config/snippets'
-import type { PlayerId, SnippetCategory } from '../src/engine/types'
+import type { BotDifficulty, PlayerId, SnippetCategory } from '../src/engine/types'
 
 interface Env {
   GAME_ROOM: DurableObjectNamespace
@@ -24,6 +24,7 @@ interface ClientMessage {
     on?: boolean
     scale?: number
     cats?: SnippetCategory[]
+    difficulty?: string
   }
 }
 
@@ -129,6 +130,13 @@ export class GameRoom {
       case 'addBots':
         host.addBots(call.n ?? 0)
         break
+      case 'setBotDifficulty': {
+        const d = call.difficulty ?? 'medium'
+        const difficulty: BotDifficulty =
+          d === 'easy' || d === 'hard' ? d : 'medium'
+        host.setBotDifficulty(difficulty)
+        break
+      }
       case 'setBotPlay':
         host.setBotPlay(call.on ?? false)
         break

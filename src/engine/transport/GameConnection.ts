@@ -1,4 +1,10 @@
-import type { PlayerId, Snippet, SnippetCategory, TournamentState } from '../types'
+import type {
+  BotDifficulty,
+  PlayerId,
+  Snippet,
+  SnippetCategory,
+  TournamentState,
+} from '../types'
 import { HostEngine } from '../host/HostEngine'
 import { SNIPPETS } from '../../config/snippets'
 
@@ -10,6 +16,7 @@ export type JoinCall = (nickname: string, code: string) => Promise<JoinResult>
 
 export interface HostActions {
   addBots(n: number): void
+  setBotDifficulty(difficulty: BotDifficulty): void
   setBotPlay(on: boolean): void
   startQualifier(): void
   setCategories(cats: SnippetCategory[]): void
@@ -64,6 +71,7 @@ export function createLocalConnection(snippets: Snippet[] = SNIPPETS): GameConne
     },
     host: {
       addBots: (n) => engine.addBots(n),
+      setBotDifficulty: (d) => engine.setBotDifficulty(d),
       setBotPlay: (on) => engine.setBotPlay(on),
       startQualifier: () => engine.startQualifier(),
       setCategories: (cats) => engine.setCategories(cats),

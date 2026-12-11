@@ -8,8 +8,9 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     difficulty: 1,
     code: 'vek = 18\nif vek >= 18\n    print("Plnoletý")',
     bugLine: 1,
-    bugMatch: 'if',
-    explanation: 'Every if header must end with a colon. Python reads `if vek >= 18` and stops with a SyntaxError because the `:` is missing.',
+    bugMatch: ':',
+    bugGap: 4,
+    explanation: 'Every if header must end with a colon. Python reads `if vek >= 18` and stops with a SyntaxError because the `:` is missing — click the empty space where the colon belongs.',
   },
   {
     id: 'syn-02',
@@ -38,7 +39,8 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     difficulty: 1,
     code: 'n = 3\nwhile n > 0\n    print(n)\n    n -= 1',
     bugLine: 1,
-    bugMatch: 'while',
+    bugMatch: ':',
+    bugGap: 4,
     explanation: 'A while header also ends with a colon: `while n > 0:`.',
   },
   {
@@ -68,7 +70,8 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     difficulty: 1,
     code: 'cislo = -2\nif cislo > 0:\n    print("Kladné")\nelse\n    print("Záporné nebo nula")',
     bugLine: 3,
-    bugMatch: 'else',
+    bugMatch: ':',
+    bugGap: 1,
     explanation: '`else` needs a colon too: `else:`.',
   },
   {
@@ -139,7 +142,8 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     difficulty: 1,
     code: 'def pozdrav()\n    print("Ahoj")',
     bugLine: 0,
-    bugMatch: 'def',
+    bugMatch: ':',
+    bugGap: 4,
     explanation: 'A function definition header ends with a colon: `def pozdrav():`.',
   },
   {
@@ -159,7 +163,8 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     difficulty: 1,
     code: 'for i in range(3)\n    print(i)',
     bugLine: 0,
-    bugMatch: 'for',
+    bugMatch: ':',
+    bugGap: 7,
     explanation: 'A for header ends with a colon: `for i in range(3):`.',
   },
   {
@@ -179,7 +184,8 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     difficulty: 1,
     code: 'body = 75\nif body >= 90:\n    print("Výborně")\nelif body >= 70\n    print("Dobře")',
     bugLine: 3,
-    bugMatch: 'elif',
+    bugMatch: ':',
+    bugGap: 4,
     explanation: 'Like if and else, every elif header ends with a colon: `elif body >= 70:`.',
   },
   {

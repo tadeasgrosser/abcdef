@@ -162,11 +162,29 @@ export function tokenId(line: number, index: number): string {
   return `L${line}:T${index}`
 }
 
+/** Gap id format: `L<line>:G<gapIndex>` (gap = position between non-ws tokens). */
+export function gapId(line: number, gap: number): string {
+  return `L${line}:G${gap}`
+}
+
+/** Number of clickable gaps on a line = number of non-whitespace tokens
+ *  (gap i sits before the i-th token; the last gap sits at the end of the line). */
+export function nonWhitespaceGapIds(tokens: PyToken[][], line: number): string[] {
+  const lineTokens = tokens[line] ?? []
+  return lineTokens
+    .filter((t) => t.type !== 'whitespace')
+    .map((_, gap) => gapId(line, gap))
+}
+
 export function findBugTokenId(snippet: {
   bugLine: number
   bugMatch: string
   bugOccurrence?: number
+  bugGap?: number
 }, tokens: PyToken[][]): string | null {
+  if (snippet.bugGap !== undefined) {
+    return gapId(snippet.bugLine, snippet.bugGap)
+  }
   const lineTokens = tokens[snippet.bugLine] ?? []
   let occurrence = 0
   let index = 0

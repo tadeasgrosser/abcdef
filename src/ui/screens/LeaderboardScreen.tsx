@@ -1,7 +1,7 @@
 import type { GameConnection } from '../../engine/transport/GameConnection'
 import type { TournamentState } from '../../engine/types'
 import { Button, Chip, Panel, SectionTitle } from '../components/ui'
-import { fmtSec, name } from '../lib'
+import { fmtSec, isSoloRun, name } from '../lib'
 
 export function LeaderboardScreen({
   state,
@@ -76,9 +76,15 @@ export function LeaderboardScreen({
         </div>
       </Panel>
       <div className="flex justify-center">
-        <Button variant="magenta" onClick={() => conn.host.startBracket()}>
-          Start Knockout Bracket
-        </Button>
+        {isSoloRun(state) ? (
+          <Button variant="magenta" onClick={() => conn.host.startBracket()}>
+            Next ▸ Start Knockout Bracket
+          </Button>
+        ) : (
+          <p className="text-xs text-slate-500">
+            Waiting for the host to start the knockout bracket…
+          </p>
+        )}
       </div>
     </div>
   )

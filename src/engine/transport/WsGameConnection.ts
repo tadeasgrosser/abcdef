@@ -11,6 +11,7 @@ type ServerMessage =
 
 type HostCall =
   | { action: 'addBots'; n: number }
+  | { action: 'setBotDifficulty'; difficulty: string }
   | { action: 'setBotPlay'; on: boolean }
   | { action: 'startQualifier' }
   | { action: 'setCategories'; cats: SnippetCategory[] }
@@ -109,6 +110,8 @@ export function createWebSocketConnection(roomCode: string): GameConnection {
 
   const host: HostActions = {
     addBots: (n) => send({ t: 'host', call: { action: 'addBots', n } }),
+    setBotDifficulty: (d) =>
+      send({ t: 'host', call: { action: 'setBotDifficulty', difficulty: d } }),
     setBotPlay: (on) => send({ t: 'host', call: { action: 'setBotPlay', on } }),
     startQualifier: () => send({ t: 'host', call: { action: 'startQualifier' } }),
     setCategories: (cats) =>

@@ -2,7 +2,7 @@ import type { GameConnection } from '../../engine/transport/GameConnection'
 import type { TournamentState } from '../../engine/types'
 import { BracketTree } from '../components/BracketTree'
 import { Button, Chip, Panel, SectionTitle } from '../components/ui'
-import { myNextMatch, name } from '../lib'
+import { isSoloRun, myNextMatch, name } from '../lib'
 
 export function BracketScreen({
   state,
@@ -29,13 +29,16 @@ export function BracketScreen({
                 Best of 3
               </Chip>
             </span>
-            {state.stage === 'bracket' && (
-              <Button variant="magenta" onClick={() => conn.host.startNextMatch()}>
-                Start Round
-              </Button>
-            )}
           </div>
         </Panel>
+      )}
+
+      {state.stage === 'bracket' && isSoloRun(state) && (
+        <div className="flex justify-center">
+          <Button variant="magenta" onClick={() => conn.host.startNextMatch()}>
+            Next ▸ Start Round
+          </Button>
+        </div>
       )}
 
       <Panel className="p-4">

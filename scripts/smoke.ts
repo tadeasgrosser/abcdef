@@ -4,7 +4,11 @@
  */
 import { HostEngine } from '../src/engine/host/HostEngine'
 import { SNIPPETS } from '../src/config/snippets'
-import { tokenizePython, findBugTokenId } from '../src/engine/pythonTokens'
+import {
+  tokenizePython,
+  findBugTokenId,
+  nonWhitespaceGapIds,
+} from '../src/engine/pythonTokens'
 import { SNIPPET_CATEGORIES } from '../src/engine/categories'
 
 function mulberry32(seed: number): () => number {
@@ -68,11 +72,21 @@ function validateSnippets(): void {
     if (snippet.bugLine >= lines.length) {
       throw new Error(`${snippet.id}: bugLine ${snippet.bugLine} out of range`)
     }
-    const tokenId = findBugTokenId(snippet, tokenizePython(snippet.code))
-    if (tokenId === null) {
-      throw new Error(
-        `${snippet.id}: bugMatch '${snippet.bugMatch}' not found on line ${snippet.bugLine}`,
-      )
+    const tokens = tokenizePython(snippet.code)
+    if (snippet.bugGap !== undefined) {
+      const gapCount = nonWhitespaceGapIds(tokens, snippet.bugLine).length
+      if (snippet.bugGap > gapCount) {
+        throw new Error(
+          `${snippet.id}: bugGap ${snippet.bugGap} out of range (line ${snippet.bugLine} has ${gapCount} gaps)`,
+        )
+      }
+    } else {
+      const tokenId = findBugTokenId(snippet, tokens)
+      if (tokenId === null) {
+        throw new Error(
+          `${snippet.id}: bugMatch '${snippet.bugMatch}' not found on line ${snippet.bugLine}`,
+        )
+      }
     }
   }
   console.log(

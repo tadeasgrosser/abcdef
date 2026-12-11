@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { tokenizePython, tokenId, type PyToken } from '../../engine/pythonTokens'
+import { Fragment, useMemo, useState, type ReactNode } from 'react'
+import { gapId, tokenizePython, tokenId, type PyToken } from '../../engine/pythonTokens'
 
 const TOKEN_CLASS: Record<PyToken['type'], string> = {
   keyword: 'text-fuchsia-400',
@@ -21,6 +21,12 @@ interface SnippetCodeProps {
   dimmed?: boolean
 }
 
+/**
+ * Renders syntax-highlighted Python. In clickable mode every non-whitespace
+ * token AND every gap between tokens is clickable (gaps matter for
+ * missing-character bugs like a forgotten colon); the gap under the pointer
+ * lights up gray like the tokens do.
+ */
 export function SnippetCode({
   code,
   clickable = false,
@@ -32,6 +38,11 @@ export function SnippetCode({
   const lines = useMemo(() => tokenizePython(code), [code])
   const [hovered, setHovered] = useState<string | null>(null)
 
+  const bugGap = bugTokenId?.includes(':G')
+    ? bugTokenId.split(':G')[0].slice(1)
+    : null
+  const bugGapLine = bugGap !== null ? Number(bugGap) : null
+
   return (
     <div
       className={`relative overflow-x-auto rounded-lg border border-white/10 bg-[#070b14] p-4 ${
@@ -42,49 +53,83 @@ export function SnippetCode({
       <pre className="whitespace-pre font-mono text-sm leading-6 sm:text-base">
         {lines.map((tokens, line) => {
           let index = 0
+          let gap = 0
+          const showGaps = clickable || bugGapLine === line
+          const elements: ReactNode[] = []
+
+          for (let i = 0; i <= tokens.length; i++) {
+            if (i === tokens.length) {
+              if (showGaps) {
+                elements.push(
+                  gapElement(
+                    line,
+                    gap++,
+                    clickable,
+                    bugTokenId,
+                    hovered,
+                    setHovered,
+                    onTokenClick,
+                  ),
+                )
+              }
+              break
+            }
+            const token = tokens[i]
+            if (token.type === 'whitespace') {
+              elements.push(<Fragment key={`w${i}`}>{token.text}</Fragment>)
+              continue
+            }
+            if (showGaps) {
+              elements.push(
+                gapElement(
+                  line,
+                  gap++,
+                  clickable,
+                  bugTokenId,
+                  hovered,
+                  setHovered,
+                  onTokenClick,
+                ),
+              )
+            }
+            const id = tokenId(line, index++)
+            const isBug = id === bugTokenId
+            const isHovered = clickable && id === hovered
+            const base = TOKEN_CLASS[token.type]
+            if (clickable && onTokenClick) {
+              elements.push(
+                <button
+                  key={i}
+                  onClick={() => onTokenClick(id)}
+                  onPointerEnter={() => setHovered(id)}
+                  onPointerDown={() => setHovered(id)}
+                  className={`cursor-pointer rounded-sm px-px transition-colors active:bg-cyan-300/50 active:text-white ${base} ${
+                    isHovered ? 'bg-slate-500/50 text-white ring-1 ring-slate-300/50' : ''
+                  }`}
+                >
+                  {token.text}
+                </button>,
+              )
+            } else {
+              elements.push(
+                <span
+                  key={i}
+                  className={`rounded-sm px-px ${base} ${
+                    isBug ? 'bg-rose-500/30 text-white ring-1 ring-rose-400 bug-pulse' : ''
+                  }`}
+                >
+                  {token.text}
+                </span>,
+              )
+            }
+          }
+
           return (
             <div key={line} className="flex">
               <span className="w-8 shrink-0 select-none pr-3 text-right text-slate-600">
                 {line + 1}
               </span>
-              <span>
-                {tokens.map((token, i) => {
-                  if (token.type === 'whitespace') {
-                    return <span key={i}>{token.text}</span>
-                  }
-                  const id = tokenId(line, index++)
-                  const isBug = id === bugTokenId
-                  const isHovered = clickable && id === hovered
-                  const base = TOKEN_CLASS[token.type]
-                  if (clickable && onTokenClick) {
-                    return (
-                      <button
-                        key={i}
-                        onClick={() => onTokenClick(id)}
-                        onPointerEnter={() => setHovered(id)}
-                        onPointerDown={() => setHovered(id)}
-                        className={`cursor-pointer rounded-sm px-px transition-colors active:bg-cyan-300/50 active:text-white ${base} ${
-                          isHovered
-                            ? 'bg-slate-500/50 text-white ring-1 ring-slate-300/50'
-                            : ''
-                        }`}
-                      >
-                        {token.text}
-                      </button>
-                    )
-                  }
-                  return (
-                    <span
-                      key={i}
-                      className={`rounded-sm px-px ${base} ${
-                        isBug ? 'bg-rose-500/30 text-white ring-1 ring-rose-400 bug-pulse' : ''
-                      }`}
-                    >
-                      {token.text}
-                    </span>
-                  )
-                })}
-              </span>
+              <span>{elements}</span>
             </div>
           )
         })}
@@ -98,4 +143,45 @@ export function SnippetCode({
       )}
     </div>
   )
+}
+
+function gapElement(
+  line: number,
+  gap: number,
+  clickable: boolean,
+  bugTokenId: string | null,
+  hovered: string | null,
+  setHovered: (id: string | null) => void,
+  onTokenClick?: (tokenId: string) => void,
+): ReactNode {
+  const id = gapId(line, gap)
+  const isBug = id === bugTokenId
+  const isHovered = clickable && id === hovered
+  if (clickable && onTokenClick) {
+    return (
+      <button
+        key={`g${gap}`}
+        onClick={() => onTokenClick(id)}
+        onPointerEnter={() => setHovered(id)}
+        onPointerDown={() => setHovered(id)}
+        aria-label={`empty space ${gap + 1}`}
+        className={`mx-px inline-block h-[1.15em] w-[7px] rounded-sm align-middle transition-colors active:bg-cyan-300/50 ${
+          isHovered
+            ? 'bg-slate-500/60 ring-1 ring-slate-300/50'
+            : isBug
+              ? 'bg-rose-500/30 ring-1 ring-rose-400'
+              : 'bg-transparent'
+        }`}
+      />
+    )
+  }
+  if (isBug) {
+    return (
+      <span
+        key={`g${gap}`}
+        className="mx-px inline-block h-[1.15em] w-2.5 rounded-sm align-middle bg-rose-500/30 ring-1 ring-rose-400 bug-pulse"
+      />
+    )
+  }
+  return null
 }

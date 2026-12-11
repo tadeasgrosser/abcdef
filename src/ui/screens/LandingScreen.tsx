@@ -16,9 +16,12 @@ export function LandingScreen({
       <p className="text-xs font-bold uppercase tracking-[0.4em] text-slate-500">
         Spot the bug · Click fast · Win
       </p>
-      <h2 className="mt-3 bg-gradient-to-r from-cyan-300 via-sky-300 to-fuchsia-400 bg-clip-text text-center text-5xl font-black uppercase tracking-tight text-transparent">
-        PyBug Arena
-      </h2>
+      <div className="mt-3 flex flex-wrap items-baseline justify-center gap-x-3">
+        <h2 className="bg-gradient-to-r from-cyan-300 via-sky-300 to-fuchsia-400 bg-clip-text text-center text-5xl font-black uppercase tracking-tight text-transparent">
+          PyBug Arena
+        </h2>
+        <span className="text-xs text-slate-500">made by Tadeáš Grosser</span>
+      </div>
       <p className="mt-4 max-w-md text-center text-sm text-slate-400">
         Multiplayer bug-hunting on broken Python code. Qualifier time trial,
         seeded 1v1 knockout, Best-of-3 rounds.
