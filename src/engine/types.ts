@@ -107,26 +107,49 @@ export interface Match {
   games: DuelGame[]
 }
 
-export interface LiveMatch {
-  matchId: string
-  gameIndex: number
+export interface DuelOutcome {
+  winner: PlayerId | null
+  winnerTimeMs: number | null
+  misclicks: Record<PlayerId, number>
+}
+
+/**
+ * One concurrent knockout step: every live 1v1 of the current bracket round
+ * runs at the same time on the same snippet, judged only within each pair.
+ */
+export interface LiveRound {
+  roundIndex: number
+  step: number
   snippetId: string
   bugTokenId: string
   startedAt: number
   deadlineAt: number
   lockouts: Record<PlayerId, number>
   misclicks: Record<PlayerId, number>
+  /** matchId -> result of this step (set on bug click or timeout) */
+  outcomes: Record<string, DuelOutcome>
+  /** eliminated players who found the bug for fun */
+  funSolved: PlayerId[]
+}
+
+export interface StepResult {
+  matchId: string
+  playerA: PlayerId
+  playerB: PlayerId | null
+  winner: PlayerId | null
+  winnerTimeMs: number | null
+  seriesScore: [number, number]
+  matchDone: boolean
+  message: string
 }
 
 export interface MatchFeedback {
-  matchId: string
-  lastGameWinner: PlayerId | null
-  matchDone: boolean
-  message: string
+  roundIndex: number
+  step: number
+  snippetId: string
+  bugTokenId: string
   explanation: string | null
-  snippetId: string | null
-  bugTokenId: string | null
-  seriesScore: [number, number]
+  results: StepResult[]
   nextAt: number
 }
 
@@ -159,7 +182,7 @@ export interface TournamentState {
     currentRound: number
     byesAwarded: PlayerId[]
   } | null
-  liveMatch: LiveMatch | null
+  liveRound: LiveRound | null
   matchFeedback: MatchFeedback | null
   champion: PlayerId | null
   /** key = `${matchId}:g${gameIndex}` */

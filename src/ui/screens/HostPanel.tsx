@@ -4,8 +4,11 @@ import type { TournamentState } from '../../engine/types'
 import { QRCodeSVG } from 'qrcode.react'
 import { SNIPPETS } from '../../config/snippets'
 import { SNIPPET_CATEGORIES } from '../../engine/categories'
+import { BracketTree } from '../components/BracketTree'
 import { Button, Chip, Panel, SectionTitle } from '../components/ui'
 import { fmtSec, name, stageLabel } from '../lib'
+import { LiveMatchCard, MatchFeedbackScreen } from './MatchScreens'
+import { TeacherReport } from './TeacherReport'
 
 function forceLabel(state: TournamentState): string {
   switch (state.stage) {
@@ -18,7 +21,9 @@ function forceLabel(state: TournamentState): string {
     case 'leaderboard':
       return 'Start Knockout Bracket'
     case 'bracket':
-      return 'Start Next Match'
+      return 'Start Round'
+    case 'match':
+      return 'End Round'
     case 'match-feedback':
       return 'Continue'
     default:
@@ -85,6 +90,7 @@ export function HostPanel({
             stage === 'qualifier-feedback' ||
             stage === 'leaderboard' ||
             stage === 'bracket' ||
+            stage === 'match' ||
             stage === 'match-feedback') && (
             <Button variant="magenta" onClick={() => conn.host.forceNextRound()}>
               {forceLabel(state)}
@@ -165,6 +171,20 @@ export function HostPanel({
           ))}
         </div>
       </Panel>
+
+      {state.stage === 'champion' && <TeacherReport state={state} />}
+
+      {state.stage === 'match' && <LiveMatchCard state={state} />}
+      {state.stage === 'match-feedback' && <MatchFeedbackScreen state={state} conn={conn} />}
+
+      {state.bracket && (
+        <Panel className="p-4">
+          <SectionTitle>Knockout bracket</SectionTitle>
+          <div className="mt-3">
+            <BracketTree state={state} />
+          </div>
+        </Panel>
+      )}
 
       <Panel className="p-4">
         <SectionTitle>Arena feed</SectionTitle>

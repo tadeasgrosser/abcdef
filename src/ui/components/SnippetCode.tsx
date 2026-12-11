@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { tokenizePython, tokenId, type PyToken } from '../../engine/pythonTokens'
 
 const TOKEN_CLASS: Record<PyToken['type'], string> = {
@@ -30,12 +30,14 @@ export function SnippetCode({
   dimmed = false,
 }: SnippetCodeProps) {
   const lines = useMemo(() => tokenizePython(code), [code])
+  const [hovered, setHovered] = useState<string | null>(null)
 
   return (
     <div
       className={`relative overflow-x-auto rounded-lg border border-white/10 bg-[#070b14] p-4 ${
         dimmed ? 'opacity-60' : ''
       }`}
+      onPointerLeave={() => setHovered(null)}
     >
       <pre className="whitespace-pre font-mono text-sm leading-6 sm:text-base">
         {lines.map((tokens, line) => {
@@ -52,13 +54,20 @@ export function SnippetCode({
                   }
                   const id = tokenId(line, index++)
                   const isBug = id === bugTokenId
+                  const isHovered = clickable && id === hovered
                   const base = TOKEN_CLASS[token.type]
                   if (clickable && onTokenClick) {
                     return (
                       <button
                         key={i}
                         onClick={() => onTokenClick(id)}
-                        className={`cursor-pointer rounded-sm px-px transition-colors hover:bg-cyan-400/25 hover:text-white active:bg-cyan-300/40 ${base}`}
+                        onPointerEnter={() => setHovered(id)}
+                        onPointerDown={() => setHovered(id)}
+                        className={`cursor-pointer rounded-sm px-px transition-colors active:bg-cyan-300/50 active:text-white ${base} ${
+                          isHovered
+                            ? 'bg-slate-500/50 text-white ring-1 ring-slate-300/50'
+                            : ''
+                        }`}
                       >
                         {token.text}
                       </button>

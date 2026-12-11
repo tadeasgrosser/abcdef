@@ -1,17 +1,13 @@
 export function LandingScreen({
-  mode,
-  onMode,
   onHost,
   onPlay,
-  onTest,
+  onSolo,
   hostCode,
   onReturnToHost,
 }: {
-  mode: 'local' | 'online'
-  onMode: (mode: 'local' | 'online') => void
   onHost: () => void
   onPlay: () => void
-  onTest: () => void
+  onSolo: () => void
   hostCode: string | null
   onReturnToHost: () => void
 }) {
@@ -25,40 +21,10 @@ export function LandingScreen({
       </h2>
       <p className="mt-4 max-w-md text-center text-sm text-slate-400">
         Multiplayer bug-hunting on broken Python code. Qualifier time trial,
-        seeded 1v1 knockout, Best-of-3 final.
+        seeded 1v1 knockout, Best-of-3 rounds.
       </p>
 
-      <div className="mt-8 flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
-        <button
-          type="button"
-          onClick={() => onMode('online')}
-          className={`rounded-md px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
-            mode === 'online'
-              ? 'bg-lime-500/20 text-lime-200'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          Online room
-        </button>
-        <button
-          type="button"
-          onClick={() => onMode('local')}
-          className={`rounded-md px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
-            mode === 'local'
-              ? 'bg-cyan-500/25 text-cyan-200'
-              : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          On this device
-        </button>
-      </div>
-      <p className="mt-3 text-xs text-slate-500">
-        {mode === 'online'
-          ? 'Players join from any device with the room code.'
-          : 'Everything runs in this browser — for quick solo testing.'}
-      </p>
-
-      <div className="mt-6 grid w-full max-w-lg gap-4 sm:grid-cols-2">
+      <div className="mt-8 grid w-full max-w-lg gap-4 sm:grid-cols-2">
         <button
           type="button"
           onClick={onHost}
@@ -89,10 +55,10 @@ export function LandingScreen({
 
       <button
         type="button"
-        onClick={onTest}
+        onClick={onSolo}
         className="mt-8 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-slate-300 transition hover:bg-white/10"
       >
-        ⚡ Single player — solo playthrough with bots
+        ⚡ Single player — pick categories, play with bots
       </button>
 
       {hostCode && (

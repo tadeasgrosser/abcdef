@@ -32,8 +32,10 @@ function runTournament(botCount: number, withHuman: boolean, label: string): voi
     engine.advanceTime(250)
     state = engine.getState()
     steps++
+    if (state.stage === 'qualifier-feedback') engine.forceNextRound()
     if (state.stage === 'leaderboard') engine.startBracket()
     if (state.stage === 'bracket') engine.startNextMatch()
+    if (state.stage === 'match-feedback') engine.forceNextRound()
   }
 
   if (state.stage !== 'champion' || !state.champion) {

@@ -2,15 +2,12 @@ import { useState } from 'react'
 import { useGame } from './ui/useGame'
 import { useSoundFx } from './ui/useSoundFx'
 import { isMuted, toggleMuted } from './ui/sound'
-import {
-  createLocalConnection,
-  type GameConnection,
-} from './engine/transport/GameConnection'
+import type { GameConnection } from './engine/transport/GameConnection'
 import { createWebSocketConnection } from './engine/transport/WsGameConnection'
 import { generateRoomCode } from './engine/roomCode'
 import type { TournamentState } from './engine/types'
 import { Chip } from './ui/components/ui'
-import { eliminatedIds, stageLabel } from './ui/lib'
+import { stageLabel } from './ui/lib'
 import { JoinScreen } from './ui/screens/JoinScreen'
 import { LandingScreen } from './ui/screens/LandingScreen'
 import { HostSetupScreen } from './ui/screens/HostSetupScreen'
@@ -21,25 +18,15 @@ import { LeaderboardScreen } from './ui/screens/LeaderboardScreen'
 import { BracketScreen } from './ui/screens/BracketScreen'
 import { MatchScreen, MatchFeedbackScreen } from './ui/screens/MatchScreens'
 import { ChampionScreen } from './ui/screens/ChampionScreen'
-import { SpectatorScreen } from './ui/screens/SpectatorScreen'
 import { HostPanel } from './ui/screens/HostPanel'
-import { TeacherReport } from './ui/screens/TeacherReport'
 
-type Mode = 'local' | 'online'
-type View = 'player' | 'spectator' | 'host'
+type View = 'player' | 'host'
+type Purpose = 'host' | 'solo' | null
 
 const VIEWS: { id: View; label: string }[] = [
   { id: 'player', label: 'Player' },
-  { id: 'spectator', label: 'Spectator' },
   { id: 'host', label: 'Host' },
 ]
-
-let localConnection: GameConnection | null = null
-
-function getLocalConnection(): GameConnection {
-  if (!localConnection) localConnection = createLocalConnection()
-  return localConnection
-}
 
 function Connecting({ onBack }: { onBack: () => void }) {
   return (
@@ -74,7 +61,7 @@ function PlayerScreen({
     case 'qualifier':
       return <QualifierScreen state={state} conn={conn} />
     case 'qualifier-feedback':
-      return <RoundFeedbackScreen state={state} />
+      return <RoundFeedbackScreen state={state} conn={conn} />
     case 'leaderboard':
       return <LeaderboardScreen state={state} conn={conn} />
     case 'bracket':
@@ -82,10 +69,20 @@ function PlayerScreen({
     case 'match':
       return <MatchScreen state={state} conn={conn} />
     case 'match-feedback':
-      return <MatchFeedbackScreen state={state} />
+      return <MatchFeedbackScreen state={state} conn={conn} />
     case 'champion':
       return <ChampionScreen state={state} conn={conn} />
   }
+}
+
+function newRoomConnection(): { conn: GameConnection; code: string } {
+  const code = generateRoomCode()
+  try {
+    localStorage.setItem('pybug:host', code)
+  } catch {
+    /* storage unavailable */
+  }
+  return { conn: createWebSocketConnection(code), code }
 }
 
 function storedHostCode(): string | null {
@@ -97,61 +94,62 @@ function storedHostCode(): string | null {
 }
 
 export default function App() {
-  const [conn, setConn] = useState<GameConnection>(getLocalConnection)
-  const [mode, setMode] = useState<Mode>(() =>
-    /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'local' : 'online',
-  )
+  const [conn, setConn] = useState<GameConnection | null>(null)
+  const [soloCode, setSoloCode] = useState<string | null>(null)
   const [view, setView] = useState<View>('player')
   const [entry, setEntry] = useState<'landing' | 'host-setup' | 'app'>('landing')
+  const [purpose, setPurpose] = useState<Purpose>(null)
   const [muted, setMuted] = useState(isMuted)
   const [hostCode] = useState(storedHostCode)
   const state = useGame(conn)
   useSoundFx(state)
 
-  const startTestMode = () => {
-    setMode('local')
-    const local = getLocalConnection()
-    setConn(local)
-    if (!local.getState().humanId) {
-      void local.join('Tester', local.getState().roomCode)
-    }
-    if (local.getState().stage === 'lobby') {
-      local.host.addBots(5)
-      local.host.setBotPlay(true)
-      local.host.startQualifier()
-    }
+  const startHost = () => {
+    const { conn: next } = newRoomConnection()
+    setPurpose('host')
+    setConn(next)
+    setView('host')
+    setEntry('host-setup')
+  }
+
+  const startSolo = () => {
+    const { conn: next, code } = newRoomConnection()
+    setPurpose('solo')
+    setSoloCode(code)
+    setConn(next)
+    setView('player')
+    setEntry('host-setup')
+  }
+
+  const startPlay = () => {
+    setPurpose(null)
+    setConn(null)
     setView('player')
     setEntry('app')
   }
 
-  const startHost = () => {
-    if (mode === 'online') {
-      const code = generateRoomCode()
-      try {
-        localStorage.setItem('pybug:host', code)
-      } catch {
-        /* storage unavailable */
-      }
-      setConn(createWebSocketConnection(code))
-    } else {
-      setConn(getLocalConnection())
-    }
-    setEntry('host-setup')
-  }
-
   const returnToHost = () => {
     if (!hostCode) return
-    setMode('online')
+    setPurpose('host')
     setConn(createWebSocketConnection(hostCode))
     setView('host')
     setEntry('app')
   }
 
+  const continueSetup = (setupConn: GameConnection) => {
+    if (purpose === 'solo' && soloCode) {
+      void setupConn.join('Tester', soloCode)
+      setupConn.host.addBots(5)
+      setupConn.host.setBotPlay(true)
+      setupConn.host.startQualifier()
+      setView('player')
+    } else {
+      setView('host')
+    }
+    setEntry('app')
+  }
+
   const me = state?.humanId ? state.players[state.humanId] : null
-  const eliminated =
-    state !== null &&
-    state.humanId !== null &&
-    eliminatedIds(state).has(state.humanId)
 
   return (
     <div className="min-h-screen">
@@ -164,7 +162,7 @@ export default function App() {
             </h1>
             {entry === 'app' && state && (
               <>
-                {mode === 'online' && <Chip tone="lime">Online</Chip>}
+                {purpose === 'solo' && <Chip tone="amber">Single player</Chip>}
                 <Chip tone="slate">{stageLabel(state)}</Chip>
               </>
             )}
@@ -178,7 +176,7 @@ export default function App() {
             >
               {muted ? '🔇' : '🔊'}
             </button>
-            {entry === 'app' && state && view !== 'host' && (
+            {entry === 'app' && state && (
               <nav className="flex gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
                 {VIEWS.map((v) => (
                   <button
@@ -191,7 +189,6 @@ export default function App() {
                     }`}
                   >
                     {v.label}
-                    {v.id === 'spectator' && eliminated && view !== 'spectator' ? ' !' : ''}
                   </button>
                 ))}
               </nav>
@@ -202,52 +199,31 @@ export default function App() {
         <main className="mt-6">
           {entry === 'landing' ? (
             <LandingScreen
-              mode={mode}
-              onMode={setMode}
               onHost={startHost}
-              onPlay={() => {
-                setView('player')
-                setEntry('app')
-              }}
-              onTest={startTestMode}
+              onPlay={startPlay}
+              onSolo={startSolo}
               hostCode={hostCode}
               onReturnToHost={returnToHost}
             />
           ) : entry === 'host-setup' ? (
-            <HostSetupScreen
-              conn={conn}
-              onContinue={() => {
-                setView('host')
-                setEntry('app')
-              }}
-              onBack={() => setEntry('landing')}
-            />
+            conn ? (
+              <HostSetupScreen
+                conn={conn}
+                solo={purpose === 'solo'}
+                onContinue={() => continueSetup(conn)}
+                onBack={() => setEntry('landing')}
+              />
+            ) : (
+              <Connecting onBack={() => setEntry('landing')} />
+            )
           ) : view === 'host' ? (
             state ? (
-              <>
-                <HostPanel state={state} conn={conn} />
-                {state.stage === 'champion' && (
-                  <div className="mt-6">
-                    <TeacherReport state={state} />
-                  </div>
-                )}
-                {state.bracket && (
-                  <div className="mt-6">
-                    <SpectatorScreen state={state} conn={conn} canPredict={false} />
-                  </div>
-                )}
-              </>
+              <HostPanel state={state} conn={conn!} />
             ) : (
               <Connecting onBack={() => setEntry('landing')} />
             )
-          ) : view === 'spectator' ? (
-            state ? (
-              <SpectatorScreen state={state} conn={conn} />
-            ) : (
-              <Connecting onBack={() => setEntry('landing')} />
-            )
-          ) : !me ? (
-            <JoinScreen conn={conn} mode={mode} onConnect={setConn} />
+          ) : !conn || !state || (!me && purpose !== 'host') ? (
+            <JoinScreen conn={conn} onConnect={setConn} />
           ) : state ? (
             <PlayerScreen state={state} conn={conn} />
           ) : (

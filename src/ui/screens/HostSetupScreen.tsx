@@ -7,10 +7,12 @@ import { Button, Panel, SectionTitle } from '../components/ui'
 
 export function HostSetupScreen({
   conn,
+  solo = false,
   onContinue,
   onBack,
 }: {
   conn: GameConnection
+  solo?: boolean
   onContinue: () => void
   onBack: () => void
 }) {
@@ -24,7 +26,7 @@ export function HostSetupScreen({
 
   const poolSize = SNIPPETS.filter((s) => selected.includes(s.category)).length
 
-  const continueAsHost = () => {
+  const continueRun = () => {
     conn.host.setCategories(selected)
     onContinue()
   }
@@ -32,10 +34,11 @@ export function HostSetupScreen({
   return (
     <div className="flex justify-center py-10">
       <Panel className="w-full max-w-xl p-6 rise">
-        <SectionTitle>Host a tournament</SectionTitle>
+        <SectionTitle>{solo ? 'Single player run' : 'Host a tournament'}</SectionTitle>
         <p className="mt-2 text-sm text-slate-400">
-          Choose which bug categories your students will face. You can change
-          this any time before the qualifier starts.
+          {solo
+            ? 'Choose which bug categories you will face. You will play 5 qualifier rounds against 5 bots, then the seeded knockout bracket.'
+            : 'Choose which bug categories your students will face. You can change this any time before the qualifier starts.'}
         </p>
 
         <div className="mt-6 grid gap-2 sm:grid-cols-2">
@@ -82,9 +85,9 @@ export function HostSetupScreen({
           <Button
             className="flex-1"
             disabled={selected.length === 0}
-            onClick={continueAsHost}
+            onClick={continueRun}
           >
-            Continue → Get room code
+            {solo ? 'Start solo run ▸' : 'Continue → Get room code'}
           </Button>
         </div>
       </Panel>

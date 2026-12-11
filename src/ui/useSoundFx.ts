@@ -8,6 +8,7 @@ interface SoundMemo {
   misclicks: number
   duelKey: string
   duelMisclicks: number
+  duelWon: boolean
   tick: number
   feedbackKey: string
   champion: string | null
@@ -20,6 +21,7 @@ function emptyMemo(): SoundMemo {
     misclicks: 0,
     duelKey: '',
     duelMisclicks: 0,
+    duelWon: false,
     tick: -1,
     feedbackKey: '',
     champion: null,
@@ -67,14 +69,18 @@ export function useSoundFx(state: TournamentState | null): void {
           }
         }
       }
-    } else if (me && state.stage === 'match' && state.liveMatch) {
-      const live = state.liveMatch
-      const match = state.bracket?.rounds.flat().find((m) => m.id === live.matchId)
-      if (match && (match.playerA === me || match.playerB === me)) {
-        next.duelKey = `${live.matchId}:g${live.gameIndex}:${live.startedAt}`
+    } else if (me && state.stage === 'match' && state.liveRound) {
+      const live = state.liveRound
+      const myMatch = state.bracket?.rounds[live.roundIndex]?.find(
+        (m) => m.status === 'live' && (m.playerA === me || m.playerB === me),
+      )
+      if (myMatch) {
+        next.duelKey = `${live.roundIndex}:${live.step}:${live.startedAt}`
         const fresh = prev.duelKey !== next.duelKey
         next.duelMisclicks = live.misclicks[me] ?? 0
+        next.duelWon = live.outcomes[myMatch.id]?.winner === me
         if (!fresh && next.duelMisclicks > prev.duelMisclicks) sfx.buzz()
+        if (!fresh && next.duelWon && !prev.duelWon) sfx.zap()
         const remaining = Math.max(0, live.deadlineAt - state.now)
         const sec = Math.ceil(remaining / 1000)
         if (remaining <= 5000 && sec <= 5 && (fresh || sec !== prev.tick)) {
@@ -86,9 +92,10 @@ export function useSoundFx(state: TournamentState | null): void {
       }
     } else if (state.stage === 'match-feedback' && state.matchFeedback) {
       const fb = state.matchFeedback
-      next.feedbackKey = `${fb.matchId}:${fb.nextAt}:${fb.message}`
-      if (prev.feedbackKey !== next.feedbackKey && me && fb.lastGameWinner === me) {
-        sfx.zap()
+      next.feedbackKey = `${fb.roundIndex}:${fb.step}:${fb.snippetId}`
+      if (prev.feedbackKey !== next.feedbackKey && me) {
+        const myResult = fb.results.find((r) => r.playerA === me || r.playerB === me)
+        if (myResult?.winner === me) sfx.zap()
       }
     }
 

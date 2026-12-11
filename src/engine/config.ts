@@ -11,10 +11,6 @@ export interface EngineConfig {
   misclickCap: number
   /** countdown per 1v1 duel game */
   duelLimitMs: number
-  /** how long post-round feedback stays up when bots autoplay */
-  qualifierFeedbackMs: number
-  /** how long match feedback stays up when bots autoplay */
-  matchFeedbackMs: number
 }
 
 export const DEFAULT_CONFIG: EngineConfig = {
@@ -24,6 +20,4 @@ export const DEFAULT_CONFIG: EngineConfig = {
   lockoutMs: 1500,
   misclickCap: 5,
   duelLimitMs: 30000,
-  qualifierFeedbackMs: 8000,
-  matchFeedbackMs: 5000,
 }

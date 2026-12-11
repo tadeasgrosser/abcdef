@@ -1,12 +1,12 @@
 import type {
   DuelGame,
-  LiveMatch,
   Match,
   PlayerId,
   QualifierRound,
   RoundResult,
   Snippet,
   SnippetCategory,
+  StepResult,
   TournamentState,
 } from '../types'
 import type { PyToken } from '../pythonTokens'
@@ -156,15 +156,20 @@ export class HostEngine {
       if (this.virtualNow >= this.state.feedback.nextAt) {
         this.afterQualifierFeedback()
       }
-    } else if (stage === 'match' && this.state.liveMatch) {
+    } else if (stage === 'match' && this.state.liveRound) {
       this.fireDueBotActions()
-      const live = this.state.liveMatch
-      if (
-        this.state.stage === 'match' &&
-        live &&
-        this.virtualNow >= live.deadlineAt
-      ) {
-        this.replayDuelGame()
+      const live = this.state.liveRound
+      if (this.state.stage === 'match' && this.virtualNow >= live.deadlineAt) {
+        for (const match of this.liveMatches()) {
+          if (!live.outcomes[match.id]) {
+            live.outcomes[match.id] = {
+              winner: null,
+              winnerTimeMs: null,
+              misclicks: { ...live.misclicks },
+            }
+          }
+        }
+        this.completeStep()
       }
     } else if (stage === 'match-feedback' && this.state.matchFeedback) {
       if (this.virtualNow >= this.state.matchFeedback.nextAt) {
@@ -206,7 +211,7 @@ export class HostEngine {
       feedback: null,
       leaderboard: null,
       bracket: null,
-      liveMatch: null,
+      liveRound: null,
       matchFeedback: null,
       champion: null,
       predictions: {},
@@ -309,7 +314,7 @@ export class HostEngine {
     if (on) {
       if (this.state.stage === 'qualifier' && this.state.round) {
         this.scheduleBotQualifierActions()
-      } else if (this.state.stage === 'match' && this.state.liveMatch) {
+      } else if (this.state.stage === 'match' && this.state.liveRound) {
         this.scheduleBotDuelActions()
       }
     }
@@ -342,6 +347,22 @@ export class HostEngine {
       case 'bracket':
         this.startNextMatch()
         break
+      case 'match': {
+        const live = this.state.liveRound
+        if (live) {
+          for (const match of this.liveMatches()) {
+            if (!live.outcomes[match.id]) {
+              live.outcomes[match.id] = {
+                winner: null,
+                winnerTimeMs: null,
+                misclicks: { ...live.misclicks },
+              }
+            }
+          }
+          this.completeStep()
+        }
+        break
+      }
       case 'match-feedback':
         this.afterMatchFeedback()
         break
@@ -446,9 +467,7 @@ export class HostEngine {
       bugTokenId: this.bugTokenId(round.snippetId),
       bugLine: snippet?.bugLine ?? 0,
       explanation: snippet?.explanation ?? '',
-      nextAt: this.state.botPlay
-        ? this.virtualNow + this.config.qualifierFeedbackMs
-        : Number.POSITIVE_INFINITY,
+      nextAt: Number.POSITIVE_INFINITY,
     }
     this.state.stage = 'qualifier-feedback'
     this.emit()
@@ -628,7 +647,7 @@ export class HostEngine {
         playerB: b,
         isBye: false,
         isGrandFinal: isGrandFinal,
-        bestOf: isGrandFinal ? 3 : 1,
+        bestOf: 3,
         status: 'upcoming',
         winner: null,
         games: [],
@@ -640,36 +659,56 @@ export class HostEngine {
     bracket.currentRound = roundIndex
   }
 
+  /** Starts every upcoming 1v1 of the current bracket round at once. */
   startNextMatch(): void {
     const bracket = this.state.bracket
     if (!bracket || this.state.stage !== 'bracket') return
-    const match = bracket.rounds[bracket.currentRound].find((m) => m.status === 'upcoming')
-    if (!match) return
-    match.status = 'live'
-    this.startDuelGame(match, 0)
+    const upcoming = this.currentRoundMatches().filter((m) => m.status === 'upcoming' && !m.isBye)
+    if (upcoming.length === 0) return
+    for (const match of upcoming) match.status = 'live'
+    this.startRoundStep()
   }
 
-  private startDuelGame(match: Match, gameIndex: number): void {
+  private currentRoundMatches(): Match[] {
+    const bracket = this.state.bracket
+    if (!bracket) return []
+    return bracket.rounds[bracket.currentRound] ?? []
+  }
+
+  private liveMatches(): Match[] {
+    return this.currentRoundMatches().filter((m) => m.status === 'live' && !m.isBye)
+  }
+
+  private startRoundStep(): void {
     const snippet = this.pool.pickMatch()
     if (!snippet) return
+    const bracket = this.state.bracket!
+    const prev = this.state.matchFeedback
+    const step =
+      prev && prev.roundIndex === bracket.currentRound ? prev.step + 1 : 0
     const start = this.now()
-    const live: LiveMatch = {
-      matchId: match.id,
-      gameIndex,
+    const lockouts: Record<PlayerId, number> = {}
+    const misclicks: Record<PlayerId, number> = {}
+    for (const match of this.liveMatches()) {
+      for (const id of [match.playerA, match.playerB]) {
+        if (id) {
+          lockouts[id] = 0
+          misclicks[id] = 0
+        }
+      }
+    }
+    this.state.liveRound = {
+      roundIndex: bracket.currentRound,
+      step,
       snippetId: snippet.id,
       bugTokenId: this.bugTokenId(snippet.id),
       startedAt: start,
       deadlineAt: start + this.config.duelLimitMs,
-      lockouts: {},
-      misclicks: {},
+      lockouts,
+      misclicks,
+      outcomes: {},
+      funSolved: [],
     }
-    for (const id of [match.playerA, match.playerB]) {
-      if (id) {
-        live.lockouts[id] = 0
-        live.misclicks[id] = 0
-      }
-    }
-    this.state.liveMatch = live
     this.state.matchFeedback = null
     this.state.stage = 'match'
     if (this.state.botPlay) this.scheduleBotDuelActions()
@@ -677,28 +716,100 @@ export class HostEngine {
   }
 
   clickDuel(playerId: PlayerId, tokenId: string): void {
-    const live = this.state.liveMatch
+    const live = this.state.liveRound
     if (!live || this.state.stage !== 'match') return
-    const match = this.findMatch(live.matchId)
-    if (!match) return
-    if (playerId !== match.playerA && playerId !== match.playerB) return
     if (this.virtualNow < (live.lockouts[playerId] ?? 0)) return
-
-    if (tokenId === live.bugTokenId) {
-      const game: DuelGame = {
-        snippetId: live.snippetId,
-        bugTokenId: live.bugTokenId,
-        winner: playerId,
-        winnerTimeMs: this.virtualNow - live.startedAt,
-        misclicks: { ...live.misclicks },
-        replayed: false,
+    const match = this.liveMatches().find(
+      (m) => m.playerA === playerId || m.playerB === playerId,
+    )
+    if (match) {
+      if (live.outcomes[match.id]) return
+      if (tokenId === live.bugTokenId) {
+        live.outcomes[match.id] = {
+          winner: playerId,
+          winnerTimeMs: this.virtualNow - live.startedAt,
+          misclicks: { ...live.misclicks },
+        }
+        this.log(
+          `${this.name(playerId)} finds the bug in ${((this.virtualNow - live.startedAt) / 1000).toFixed(2)}s`,
+        )
+        this.maybeCompleteStep()
+      } else {
+        live.misclicks[playerId] = (live.misclicks[playerId] ?? 0) + 1
+        live.lockouts[playerId] = this.virtualNow + this.config.lockoutMs
       }
-      this.log(`${this.name(playerId)} wins the bug in ${((game.winnerTimeMs ?? 0) / 1000).toFixed(2)}s`)
-      this.endDuelGame(match, live.gameIndex, game)
-    } else {
-      live.misclicks[playerId] = (live.misclicks[playerId] ?? 0) + 1
-      live.lockouts[playerId] = this.virtualNow + this.config.lockoutMs
+    } else if (tokenId === live.bugTokenId && !live.funSolved.includes(playerId)) {
+      live.funSolved.push(playerId)
+      this.log(`${this.name(playerId)} solved it too — for glory, not points`)
     }
+    this.emit()
+  }
+
+  private maybeCompleteStep(): void {
+    const live = this.state.liveRound
+    if (!live || this.state.stage !== 'match') return
+    if (this.liveMatches().every((m) => live.outcomes[m.id])) {
+      this.completeStep()
+    }
+  }
+
+  private completeStep(): void {
+    const live = this.state.liveRound
+    if (!live) return
+    const snippet = this.snippetById(live.snippetId)
+    const results: StepResult[] = []
+    for (const match of this.liveMatches()) {
+      const outcome = live.outcomes[match.id]
+      if (!outcome) continue
+      const gameIndex = match.games.length
+      if (outcome.winner) {
+        const game: DuelGame = {
+          snippetId: live.snippetId,
+          bugTokenId: live.bugTokenId,
+          winner: outcome.winner,
+          winnerTimeMs: outcome.winnerTimeMs,
+          misclicks: outcome.misclicks,
+          replayed: false,
+        }
+        match.games.push(game)
+        this.resolvePredictions(`${match.id}:g${gameIndex}`, outcome.winner)
+      }
+      const [winsA, winsB] = this.seriesWins(match)
+      const needed = Math.ceil(match.bestOf / 2)
+      const matchDone = winsA >= needed || winsB >= needed
+      if (matchDone) {
+        match.status = 'done'
+        match.winner = winsA > winsB ? match.playerA : match.playerB
+        this.log(
+          `${this.name(match.winner)} wins the match ${Math.max(winsA, winsB)}–${Math.min(winsA, winsB)}`,
+        )
+      }
+      results.push({
+        matchId: match.id,
+        playerA: match.playerA,
+        playerB: match.playerB,
+        winner: outcome.winner,
+        winnerTimeMs: outcome.winnerTimeMs,
+        seriesScore: [winsA, winsB],
+        matchDone,
+        message: outcome.winner
+          ? matchDone
+            ? `${this.name(match.winner)} wins the match ${Math.max(winsA, winsB)}–${Math.min(winsA, winsB)}`
+            : `${this.name(outcome.winner)} takes game ${gameIndex + 1} in ${((outcome.winnerTimeMs ?? 0) / 1000).toFixed(2)}s`
+          : 'Nobody found the bug — fresh snippet rematch',
+      })
+    }
+    this.state.matchFeedback = {
+      roundIndex: live.roundIndex,
+      step: live.step,
+      snippetId: live.snippetId,
+      bugTokenId: live.bugTokenId,
+      explanation: snippet?.explanation ?? null,
+      results,
+      nextAt: Number.POSITIVE_INFINITY,
+    }
+    this.state.liveRound = null
+    this.state.stage = 'match-feedback'
     this.emit()
   }
 
@@ -722,79 +833,12 @@ export class HostEngine {
     return [a, b]
   }
 
-  private endDuelGame(match: Match, gameIndex: number, game: DuelGame): void {
-    match.games.push(game)
-    this.resolvePredictions(`${match.id}:g${gameIndex}`, game.winner)
-    this.state.liveMatch = null
-    this.botActions = []
-
-    const [winsA, winsB] = this.seriesWins(match)
-    const needed = Math.ceil(match.bestOf / 2)
-    const matchDone = match.bestOf === 1 || winsA >= needed || winsB >= needed
-    const snippet = this.snippetById(game.snippetId)
-
-    if (matchDone) {
-      match.status = 'done'
-      match.winner = winsA > winsB ? match.playerA : match.playerB
-      this.log(`${this.name(match.winner)} wins the match`)
-    } else {
-      this.log(`${this.name(game.winner!)} takes game ${gameIndex + 1}`)
-    }
-
-    this.state.matchFeedback = {
-      matchId: match.id,
-      lastGameWinner: game.winner,
-      matchDone,
-      message: matchDone
-        ? `${this.name(match.winner!)} wins the match!`
-        : `${this.name(game.winner!)} takes game ${gameIndex + 1}`,
-      explanation: snippet?.explanation ?? null,
-      snippetId: game.snippetId,
-      bugTokenId: game.bugTokenId,
-      seriesScore: [winsA, winsB],
-      nextAt: this.state.botPlay
-        ? this.virtualNow + this.config.matchFeedbackMs
-        : Number.POSITIVE_INFINITY,
-    }
-    this.state.stage = 'match-feedback'
-    this.emit()
-  }
-
-  private replayDuelGame(): void {
-    const live = this.state.liveMatch
-    if (!live) return
-    const match = this.findMatch(live.matchId)
-    if (!match) return
-    this.resolvePredictions(`${match.id}:g${live.gameIndex}`, null)
-    this.botActions = []
-    const snippet = this.snippetById(live.snippetId)
-    this.state.liveMatch = null
-    this.state.matchFeedback = {
-      matchId: match.id,
-      lastGameWinner: null,
-      matchDone: false,
-      message: 'Nobody found the bug in time — fresh snippet, rematch!',
-      explanation: snippet?.explanation ?? null,
-      snippetId: live.snippetId,
-      bugTokenId: live.bugTokenId,
-      seriesScore: this.seriesWins(match),
-      nextAt: this.state.botPlay
-        ? this.virtualNow + this.config.matchFeedbackMs
-        : Number.POSITIVE_INFINITY,
-    }
-    this.state.stage = 'match-feedback'
-    this.emit()
-  }
-
   private afterMatchFeedback(): void {
-    const feedback = this.state.matchFeedback
-    if (!feedback) return
-    const match = this.findMatch(feedback.matchId)
-    if (!match) return
-    if (feedback.matchDone) {
+    if (!this.state.matchFeedback) return
+    if (this.currentRoundMatches().every((m) => m.status === 'done')) {
       this.advanceBracket()
     } else {
-      this.startDuelGame(match, match.games.length)
+      this.startRoundStep()
     }
   }
 
@@ -829,11 +873,15 @@ export class HostEngine {
     const match = this.findMatch(matchId)
     if (!match) return
     if (spectatorId === match.playerA || spectatorId === match.playerB) return
+    const stepResult = this.state.matchFeedback?.results.find(
+      (r) => r.matchId === match.id,
+    )
     const open =
       match.status === 'upcoming' ||
       (match.status === 'live' &&
         this.state.stage === 'match-feedback' &&
-        !this.state.matchFeedback?.matchDone)
+        stepResult !== undefined &&
+        !stepResult.matchDone)
     if (!open) return
     if (!this.state.predictions[key]) this.state.predictions[key] = {}
     this.state.predictions[key][spectatorId] = predicted
@@ -868,15 +916,13 @@ export class HostEngine {
   }
 
   private scheduleBotDuelActions(): void {
-    const live = this.state.liveMatch
-    if (!live) return
-    const match = this.findMatch(live.matchId)
-    if (!match) return
-    for (const id of [match.playerA, match.playerB]) {
-      const skill = id ? this.botSkills.get(id) : undefined
-      if (!skill || !id) continue
-      const bot: Bot = { player: this.state.players[id], skill }
-      this.botActions.push(...scheduleDuelActions(bot, this.virtualNow, this.rng))
+    for (const match of this.liveMatches()) {
+      for (const id of [match.playerA, match.playerB]) {
+        const skill = id ? this.botSkills.get(id) : undefined
+        if (!skill || !id) continue
+        const bot: Bot = { player: this.state.players[id], skill }
+        this.botActions.push(...scheduleDuelActions(bot, this.virtualNow, this.rng))
+      }
     }
     this.botActions.sort((a, b) => a.at - b.at)
   }
@@ -892,7 +938,7 @@ export class HostEngine {
     const lockedUntil =
       this.state.stage === 'qualifier' && this.state.round
         ? this.state.round.results[action.playerId]?.lockedUntil ?? 0
-        : this.state.liveMatch?.lockouts[action.playerId] ?? 0
+        : this.state.liveRound?.lockouts[action.playerId] ?? 0
     if (this.virtualNow < lockedUntil) {
       this.botActions.push({ ...action, at: lockedUntil + 120 })
       this.botActions.sort((a, b) => a.at - b.at)
@@ -906,8 +952,8 @@ export class HostEngine {
         ? this.bugTokenId(round.snippetId)
         : this.randomWrongTokenId(round.snippetId)
       if (tokenId) this.clickQualifier(action.playerId, tokenId)
-    } else if (this.state.stage === 'match' && this.state.liveMatch) {
-      const live = this.state.liveMatch
+    } else if (this.state.stage === 'match' && this.state.liveRound) {
+      const live = this.state.liveRound
       const tokenId = action.correct
         ? live.bugTokenId
         : this.randomWrongTokenId(live.snippetId)

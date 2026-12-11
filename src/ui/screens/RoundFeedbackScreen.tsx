@@ -1,11 +1,18 @@
+import type { GameConnection } from '../../engine/transport/GameConnection'
 import type { TournamentState } from '../../engine/types'
 import { SNIPPETS } from '../../config/snippets'
 import { categoryLabel } from '../../engine/categories'
 import { SnippetCode } from '../components/SnippetCode'
-import { Chip, Panel, SectionTitle } from '../components/ui'
-import { fmtSec, name } from '../lib'
+import { Button, Chip, Panel, SectionTitle } from '../components/ui'
+import { fmtSec, isSoloRun, name } from '../lib'
 
-export function RoundFeedbackScreen({ state }: { state: TournamentState }) {
+export function RoundFeedbackScreen({
+  state,
+  conn,
+}: {
+  state: TournamentState
+  conn: GameConnection
+}) {
   const feedback = state.feedback
   if (!feedback) return null
   const snippet = SNIPPETS.find((s) => s.id === feedback.snippetId)
@@ -15,7 +22,6 @@ export function RoundFeedbackScreen({ state }: { state: TournamentState }) {
   const sorted = [...participants].sort(
     (a, b) => (round.results[a].timeMs ?? 0) - (round.results[b].timeMs ?? 0),
   )
-  const waitingForHost = feedback.nextAt === Number.POSITIVE_INFINITY
 
   return (
     <div className="space-y-4 rise">
@@ -26,9 +32,7 @@ export function RoundFeedbackScreen({ state }: { state: TournamentState }) {
             <Chip tone="magenta">{categoryLabel(snippet.category)}</Chip>
           </div>
           <span className="text-xs text-slate-400">
-            {waitingForHost
-              ? 'Host presses Next in the Host tab'
-              : `Next in ${Math.max(0, Math.ceil((feedback.nextAt - state.now) / 1000))}s`}
+            {isSoloRun(state) ? 'Press Next to continue' : 'Host presses Next to continue'}
           </span>
         </div>
       </Panel>
@@ -75,6 +79,14 @@ export function RoundFeedbackScreen({ state }: { state: TournamentState }) {
           })}
         </div>
       </Panel>
+
+      {isSoloRun(state) && (
+        <div className="flex justify-center">
+          <Button variant="magenta" onClick={() => conn.host.forceNextRound()}>
+            Next ▸
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

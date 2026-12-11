@@ -48,7 +48,9 @@ function MatchCard({ state, match }: { state: TournamentState; match: Match }) {
     >
       <div className="mb-1.5 flex items-center justify-between">
         <span className="text-[10px] uppercase tracking-widest text-slate-500">
-          {match.isGrandFinal ? 'Grand Final · Bo3' : `Match ${match.order + 1}`}
+          {match.isGrandFinal
+            ? `Grand Final · Game ${match.games.length + 1}/3`
+            : `Match ${match.order + 1} · Bo3`}
         </span>
         {live && (
           <span className="flex items-center gap-1 text-[10px] font-bold text-cyan-300 live-pulse">

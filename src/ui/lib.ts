@@ -27,11 +27,24 @@ export function matchOf(state: TournamentState, matchId: string): Match | null {
   return null
 }
 
-export function inLiveMatch(state: TournamentState, playerId: PlayerId): boolean {
-  if (!state.liveMatch) return false
-  const match = matchOf(state, state.liveMatch.matchId)
-  if (!match) return false
-  return playerId === match.playerA || playerId === match.playerB
+/** The live 1v1 the player is actually competing in, if any. */
+export function myLiveMatch(state: TournamentState, playerId: PlayerId): Match | null {
+  if (!state.liveRound || !state.bracket) return null
+  const round = state.bracket.rounds[state.liveRound.roundIndex] ?? []
+  return (
+    round.find(
+      (m) =>
+        m.status === 'live' &&
+        !m.isBye &&
+        (m.playerA === playerId || m.playerB === playerId),
+    ) ?? null
+  )
+}
+
+/** True when exactly one human is in the room (solo playthrough mode). */
+export function isSoloRun(state: TournamentState): boolean {
+  if (state.humanId === null) return false
+  return state.joinOrder.filter((id) => !state.players[id].isBot).length === 1
 }
 
 export function eliminatedIds(state: TournamentState): Set<PlayerId> {
@@ -69,38 +82,6 @@ export function seriesWins(match: Match): [number, number] {
     else if (game.winner === match.playerB) b++
   }
   return [a, b]
-}
-
-export interface PredictionTarget {
-  key: string
-  match: Match
-  nextGame: number
-}
-
-export function openPredictionTargets(state: TournamentState): PredictionTarget[] {
-  if (!state.bracket || !state.humanId) return []
-  const targets: PredictionTarget[] = []
-  const round = state.bracket.rounds[state.bracket.currentRound] ?? []
-  for (const match of round) {
-    if (match.isBye) continue
-    if (match.playerA === state.humanId || match.playerB === state.humanId) continue
-    if (match.status === 'upcoming') {
-      targets.push({ key: pkey(match.id, match.games.length), match, nextGame: match.games.length })
-    } else if (
-      match.status === 'live' &&
-      state.stage === 'match-feedback' &&
-      state.matchFeedback &&
-      !state.matchFeedback.matchDone
-    ) {
-      targets.push({ key: pkey(match.id, match.games.length), match, nextGame: match.games.length })
-    }
-  }
-  return targets
-}
-
-export function myPrediction(state: TournamentState, key: string): PlayerId | null {
-  if (!state.humanId) return null
-  return state.predictions[key]?.[state.humanId] ?? null
 }
 
 export interface PredictionStreak {

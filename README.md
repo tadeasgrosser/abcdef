@@ -13,8 +13,8 @@ Built with **React + Vite + Tailwind CSS v4 + TypeScript**.
 | **A · Lobby** | Host generates a 5-char room code (no ambiguous `0/O/1/I`); students join with a validated nickname (2–12 chars, school-friendly). |
 | **B · Qualifier** | 5 rounds, 15.0s each. Correct click locks in your time. Wrong click: **+3.0s penalty + 1.5s red lockout**. Hitting **5 misclicks** or timing out scores 15.0s + penalties. Post-round bug reveal + explanation. |
 | **C · Leaderboard** | Ranked by total time; ties broken by fewest misclicks, then **sudden-death rounds** on a fresh snippet (capped, then join order). |
-| **D · Bracket** | Seeded 1v1 knockout, `#1 vs #N`. Odd count → highest seed gets a **VIP Break** bye; later odd rounds → highest seed without a previous bye. Duels: first correct click wins, wrong clicks = 1.5s lockout, 30s timeout = rematch with a fresh snippet. Final two play a **Best-of-3 Grand Final**. Same-millisecond ties → fewer misclicks wins, else replay. |
-| **E · Spectators** | Eliminated/on-bye players watch the live bracket and tap **match predictions** (before each duel and each final game) to build bragging-rights streaks. |
+| **D · Bracket** | Seeded 1v1 knockout, `#1 vs #N`, **every match Best-of-3**. Odd count → highest seed gets a **VIP Break** bye; later odd rounds → highest seed without a previous bye. All matches of a round run **at the same time on the same bug** — speed is judged only inside each pair. First correct click wins the game, wrong clicks = 1.5s lockout, 30s timeout = nobody scores and the next game gets a fresh snippet. |
+| **E · After elimination** | There is no spectator mode: knocked-out players keep seeing every bug and can still solve each snippet **for fun** — it never counts toward any match. |
 
 ## Play online (multi-device)
 
@@ -37,13 +37,6 @@ Test it on your machine first with `npm run dev:worker` (builds and serves
 the real backend at `http://localhost:8787`); open a second browser window
 in incognito to join as a second player.
 
-**Landing modes:**
-
-- **Online room** — real multiplayer: rooms live on the server, everyone
-  connects with the room code.
-- **On this device** — local sim as before (great for solo testing; the
-  ⚡ Test mode button always uses this).
-
 ## Run locally
 
 ```bash
@@ -63,23 +56,25 @@ plus a test mode:
   on bot clicks and starts the qualifier, so you can play a full tournament
   solo immediately.
 
-After entering, the top-right tabs switch between **Player**, **Spectator**
-and **Host** views:
+After entering, the top-right tabs switch between **Player** and **Host**
+views (in single player you get both too — but the Player screen has its own
+**Next ▸** button so you never have to switch):
 
 1. **Host** tab — copy the room code, press **+5 Bots** or **+6 Bots** (tests
    even/odd brackets), toggle categories (lobby only), then **Start 5-Round
    Qualifier**.
-2. **Player** tab — click the buggy token before the timer runs out.
-3. **Spectator** tab — watch the bracket, make predictions, check streaks.
+2. **Player** tab — click the buggy token before the timer runs out; after
+   elimination you keep solving every bug for fun.
 
 Host panel controls:
 
 - **+5 / +6 Bots** — add mock players (use 5→6 players for even, 4→5 for odd).
 - **Simulate Bot Clicks** — bots auto-play the current qualifier round / duel
-  (on by default; feedback then auto-advances. Turn it off to pace rounds
-  manually as host).
-- **Force End Round / Next Round / Start Bracket / Start Next Match /
-  Continue** — one contextual button drives every stage forward manually.
+  (turn off to pace rounds manually as host).
+- **Force End Round / Next Round / Finish Qualifier / Start Knockout Bracket /
+  Start Round / End Round / Continue** — one contextual button drives every
+  stage forward manually. Nothing auto-advances: feedback, leaderboard and
+  round starts all wait for the host (or the solo player's **Next ▸**).
 - **Turbo 4x** — run all timers at 4× speed for fast solo playthroughs.
 - **Reset Tournament** — fresh room, fresh bracket.
 

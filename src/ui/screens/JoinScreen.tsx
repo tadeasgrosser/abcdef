@@ -6,11 +6,9 @@ import { Button, Panel, SectionTitle } from '../components/ui'
 
 export function JoinScreen({
   conn,
-  mode,
   onConnect,
 }: {
-  conn: GameConnection
-  mode: 'local' | 'online'
+  conn: GameConnection | null
   onConnect: (conn: GameConnection) => void
 }) {
   const [code, setCode] = useState(() => {
@@ -42,8 +40,8 @@ export function JoinScreen({
     setError(null)
     setBusy(true)
     try {
-      const target = mode === 'online' ? createWebSocketConnection(code) : conn
-      if (mode === 'online') onConnect(target)
+      const target = conn ?? createWebSocketConnection(code)
+      if (target !== conn) onConnect(target)
       const result = await target.join(check.name, code)
       if (!result.ok) {
         setError(result.error)
@@ -98,9 +96,7 @@ export function JoinScreen({
           {busy ? 'Connecting…' : 'Join Lobby'}
         </Button>
         <p className="mt-4 text-center text-xs text-slate-500">
-          {mode === 'online'
-            ? 'Ask your teacher for the 5-letter room code.'
-            : 'Local sim: the room code is shown in the Host tab.'}
+          Ask your teacher for the 5-letter room code.
         </p>
       </Panel>
     </div>
