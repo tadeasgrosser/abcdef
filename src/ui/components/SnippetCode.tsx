@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react'
 import { gapId, tokenizePython, tokenId, type PyToken } from '../../engine/pythonTokens'
 
 const TOKEN_CLASS: Record<PyToken['type'], string> = {
@@ -26,6 +26,11 @@ interface SnippetCodeProps {
  * token AND every gap between tokens is clickable (gaps matter for
  * missing-character bugs like a forgotten colon); the gap under the pointer
  * lights up gray like the tokens do.
+ *
+ * Input is handled with pointer events instead of click: mouse clicks fire
+ * instantly on pointerdown, touches fire on pointerup only when the finger
+ * did not move (so scrolling never counts as a click). This avoids dropped
+ * taps while the UI re-renders 10x per second.
  */
 export function SnippetCode({
   code,
@@ -37,6 +42,35 @@ export function SnippetCode({
 }: SnippetCodeProps) {
   const lines = useMemo(() => tokenizePython(code), [code])
   const [hovered, setHovered] = useState<string | null>(null)
+  const downRef = useRef<{ id: string; x: number; y: number } | null>(null)
+
+  const fire = (id: string) => {
+    if (onTokenClick) onTokenClick(id)
+  }
+
+  const pointerDown = (id: string) => (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse') {
+      e.preventDefault()
+      setHovered(id)
+      fire(id)
+    } else {
+      downRef.current = { id, x: e.clientX, y: e.clientY }
+      setHovered(id)
+    }
+  }
+
+  const pointerUp = (id: string) => (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse') return
+    const down = downRef.current
+    downRef.current = null
+    if (down && down.id === id && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12) {
+      fire(id)
+    }
+  }
+
+  const clearPointer = () => {
+    downRef.current = null
+  }
 
   const bugGap = bugTokenId?.includes(':G')
     ? bugTokenId.split(':G')[0].slice(1)
@@ -45,10 +79,13 @@ export function SnippetCode({
 
   return (
     <div
-      className={`relative overflow-x-auto rounded-lg border border-white/10 bg-[#070b14] p-4 ${
+      className={`relative select-none overflow-x-auto rounded-lg border border-white/10 bg-[#070b14] p-4 touch-manipulation ${
         dimmed ? 'opacity-60' : ''
       }`}
-      onPointerLeave={() => setHovered(null)}
+      onPointerLeave={() => {
+        setHovered(null)
+        clearPointer()
+      }}
     >
       <pre className="whitespace-pre font-mono text-sm leading-6 sm:text-base">
         {lines.map((tokens, line) => {
@@ -68,7 +105,9 @@ export function SnippetCode({
                     bugTokenId,
                     hovered,
                     setHovered,
-                    onTokenClick,
+                    pointerDown,
+                    pointerUp,
+                    onTokenClick !== undefined,
                   ),
                 )
               }
@@ -88,7 +127,9 @@ export function SnippetCode({
                   bugTokenId,
                   hovered,
                   setHovered,
-                  onTokenClick,
+                  pointerDown,
+                  pointerUp,
+                  onTokenClick !== undefined,
                 ),
               )
             }
@@ -100,10 +141,10 @@ export function SnippetCode({
               elements.push(
                 <button
                   key={i}
-                  onClick={() => onTokenClick(id)}
+                  onPointerDown={pointerDown(id)}
+                  onPointerUp={pointerUp(id)}
                   onPointerEnter={() => setHovered(id)}
-                  onPointerDown={() => setHovered(id)}
-                  className={`cursor-pointer rounded-sm px-px transition-colors active:bg-cyan-300/50 active:text-white ${base} ${
+                  className={`cursor-pointer rounded-sm px-px transition-colors ${base} ${
                     isHovered ? 'bg-slate-500/50 text-white ring-1 ring-slate-300/50' : ''
                   }`}
                 >
@@ -152,20 +193,22 @@ function gapElement(
   bugTokenId: string | null,
   hovered: string | null,
   setHovered: (id: string | null) => void,
-  onTokenClick?: (tokenId: string) => void,
+  pointerDown: (id: string) => (e: React.PointerEvent) => void,
+  pointerUp: (id: string) => (e: React.PointerEvent) => void,
+  interactive: boolean,
 ): ReactNode {
   const id = gapId(line, gap)
   const isBug = id === bugTokenId
   const isHovered = clickable && id === hovered
-  if (clickable && onTokenClick) {
+  if (interactive) {
     return (
       <button
         key={`g${gap}`}
-        onClick={() => onTokenClick(id)}
+        onPointerDown={pointerDown(id)}
+        onPointerUp={pointerUp(id)}
         onPointerEnter={() => setHovered(id)}
-        onPointerDown={() => setHovered(id)}
         aria-label={`empty space ${gap + 1}`}
-        className={`mx-px inline-block h-[1.15em] w-[7px] rounded-sm align-middle transition-colors active:bg-cyan-300/50 ${
+        className={`-mx-px inline-block h-[1.15em] w-[11px] rounded-sm align-middle transition-colors ${
           isHovered
             ? 'bg-slate-500/60 ring-1 ring-slate-300/50'
             : isBug

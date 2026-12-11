@@ -180,7 +180,7 @@ export function HostPanel({
         <p className="mt-3 text-xs text-slate-500">
           {t('Rules', 'Pravidla')}: {state.config.qualifierRounds} {t('rounds', 'kol')} · {state.config.qualifierLimitMs / 1000}s
           {t(' timer', ' čas')} · +{state.config.penaltyMs / 1000}s {t('per wrong click', 'za špatný klik')} ·{' '}
-          {state.config.lockoutMs / 1000}s {t('lockout', 'blokování')} · {t('cap', 'limit')} {state.config.misclickCap} {t('misclicks', 'omylů')} ·
+          {state.config.lockoutMs / 1000}s {t('lockout', 'blokování')} · {t('cap', 'limit')} {state.config.misclickCap} {t('misclicks', 'špatných kliků')} ·
           {t('duels', 'duely')} {state.config.duelLimitMs / 1000}s
         </p>
       </Panel>

@@ -151,7 +151,7 @@ export function TeacherReport({ state }: { state: TournamentState }) {
           <p className="mt-3 text-sm text-amber-200">
             {t('Start your review with', 'Začni opakování s kategorií')}{' '}
             <span className="font-bold">{top.label}</span> —{' '}
-            {t(`it caused ${Math.round(top.share * 100)}% of all ${total} misclicks.`, `způsobila ${Math.round(top.share * 100)} % všech ${total} omylů.`)}
+            {t(`it caused ${Math.round(top.share * 100)}% of all ${total} misclicks.`, `způsobila ${Math.round(top.share * 100)} % všech ${total} špatných kliků.`)}
             {duelsMisclicks > 0 && ` (${t(`plus ${duelsMisclicks} in duels`, `plus ${duelsMisclicks} v duelech`)})`}
           </p>
         )}
@@ -175,9 +175,9 @@ export function TeacherReport({ state }: { state: TournamentState }) {
 
       {columns.length > 0 && (
         <Panel className="p-4">
-          <SectionTitle>{t('Per student — misclicks by category', 'Podle studentů — omyly podle kategorie')}</SectionTitle>
+          <SectionTitle>{t('Per student — misclicks by category', 'Podle studentů — špatné kliky podle kategorie')}</SectionTitle>
           <p className="mt-2 text-xs text-slate-500">
-            {t('Who struggles where: misclick counts per category, qualifier + duels combined.', 'Kdo bojuje s čím: počty omylů podle kategorie, kvalifikace + duely dohromady.')}
+            {t('Who struggles where: misclick counts per category, qualifier + duels combined.', 'Kdo bojuje s čím: počty špatných kliků podle kategorie, kvalifikace + duely dohromady.')}
           </p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[480px] border-collapse text-xs">
@@ -235,7 +235,7 @@ export function TeacherReport({ state }: { state: TournamentState }) {
 
       {heat.length > 0 && (
         <Panel className="p-4">
-          <SectionTitle>{t('Misclick heat map — tokens players fell for', 'Teplotní mapa omylů — tokeny, na které hráči klikli')}</SectionTitle>
+          <SectionTitle>{t('Misclick heat map — tokens players fell for', 'Teplotní mapa špatných kliků — tokeny, na které hráči klikli')}</SectionTitle>
           <p className="mt-2 text-xs text-slate-500">
             {t('Wrong tokens clicked most often across all qualifier rounds.', 'Nejčastěji kliknuté špatné tokeny napříč všemi koly kvalifikace.')}
           </p>

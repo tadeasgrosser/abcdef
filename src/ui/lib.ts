@@ -1,4 +1,5 @@
-import type { Match, Player, PlayerId, RoundResult, TournamentState } from '../engine/types'
+import type { Match, Player, PlayerId, RoundResult, SnippetCategory, TournamentState } from '../engine/types'
+import { SNIPPET_CATEGORIES } from '../engine/categories'
 import { t } from './i18n'
 
 export function fmtSec(ms: number, digits = 2): string {
@@ -12,6 +13,11 @@ export function pkey(matchId: string, gameIndex: number): string {
 export function name(state: TournamentState, id: PlayerId | null | undefined): string {
   if (!id) return '—'
   return state.players[id]?.name ?? id
+}
+
+export function categoryName(id: SnippetCategory): string {
+  const cat = SNIPPET_CATEGORIES.find((c) => c.id === id)
+  return cat ? t(cat.label, cat.labelCs) : id
 }
 
 export function myRoundResult(state: TournamentState): RoundResult | null {
@@ -151,7 +157,7 @@ export function stageLabel(state: TournamentState): string {
     case 'bracket':
       return t('KNOCKOUT BRACKET', 'VYŘAZOVACÍ PAVOUK')
     case 'match':
-      return t('1V1 BUG DUEL', '1V1 DUEL O BUG')
+      return t('1V1 BUG DUEL', 'SOUBOJ O BUG')
     case 'match-feedback':
       return t('MATCH REVIEW', 'ROZBOR ZÁPASU')
     case 'champion':
@@ -242,10 +248,10 @@ export function ceremonyStats(state: TournamentState): CeremonyStat[] {
   if (potato && potato[1] > 0) {
     stats.push({
       label: 'Potato award (most misclicks)',
-      labelCs: 'Bramborová cena (nejvíc omylů)',
+      labelCs: 'Bramborová cena (nejvíc špatných kliků)',
       emoji: '🥔',
       value: `${potato[1]} misclicks`,
-      valueCs: `${potato[1]} omylů`,
+      valueCs: `${potato[1]} špatných kliků`,
       playerName: name(state, potato[0]),
     })
   }

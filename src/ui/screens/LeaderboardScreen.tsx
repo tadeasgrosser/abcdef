@@ -33,7 +33,7 @@ export function LeaderboardScreen({
                 <th className="pb-2 pr-2">#</th>
                 <th className="pb-2 pr-2">{t('Player', 'Hráč')}</th>
                 <th className="pb-2 pr-2">{t('Total', 'Celkem')}</th>
-                <th className="pb-2 pr-2">{t('Miss', 'Kliky')}</th>
+                <th className="pb-2 pr-2">{t('Miss', 'Špatné kliky')}</th>
                 {board[0]?.rounds.map((_, i) => (
                   <th key={i} className="pb-2 pr-2">
                     R{i + 1}
@@ -86,7 +86,7 @@ export function LeaderboardScreen({
           </Button>
         ) : (
           <p className="text-xs text-slate-500">
-            {t('Waiting for the host to start the knockout bracket…', 'Čeká se, až vedoucí spustí vyřazovací pavouk…')}
+            {t('Waiting for the host to start the knockout bracket…', 'Čeká se, až hostitel spustí vyřazovací pavouk…')}
           </p>
         )}
       </div>

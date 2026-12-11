@@ -1,10 +1,9 @@
 import type { GameConnection } from '../../engine/transport/GameConnection'
 import type { TournamentState } from '../../engine/types'
 import { SNIPPETS } from '../../config/snippets'
-import { categoryLabel } from '../../engine/categories'
 import { SnippetCode } from '../components/SnippetCode'
 import { Button, Chip, Panel, SectionTitle } from '../components/ui'
-import { fmtSec, isSoloRun, name } from '../lib'
+import { categoryName, fmtSec, isSoloRun, name } from '../lib'
 import { t } from '../i18n'
 
 export function RoundFeedbackScreen({
@@ -30,12 +29,12 @@ export function RoundFeedbackScreen({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Chip tone="rose">{t('Bug revealed', 'Bug odhalen')}</Chip>
-            <Chip tone="magenta">{categoryLabel(snippet.category)}</Chip>
+            <Chip tone="magenta">{categoryName(snippet.category)}</Chip>
           </div>
           <span className="text-xs text-slate-400">
             {isSoloRun(state)
               ? t('Press Next to continue', 'Pokračuj tlačítkem Další')
-              : t('Host presses Next to continue', 'Vedoucí pokračuje tlačítkem Další')}
+              : t('Host presses Next to continue', 'Hostitel pokračuje tlačítkem Další')}
           </span>
         </div>
       </Panel>

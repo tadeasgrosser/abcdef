@@ -4,19 +4,15 @@ export function LandingScreen({
   onHost,
   onPlay,
   onSolo,
-  hostCode,
-  onReturnToHost,
 }: {
   onHost: () => void
   onPlay: () => void
   onSolo: () => void
-  hostCode: string | null
-  onReturnToHost: () => void
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-14 rise">
       <p className="text-xs font-bold uppercase tracking-[0.4em] text-slate-500">
-        {t('Spot the bug · Click fast · Win', 'Najdi bug · Klikni rychle · Vyhrěj')}
+        {t('Spot the bug · Click fast · Win', 'Najdi bug · Klikni rychle · Vyhraj')}
       </p>
       <div className="mt-3 flex flex-wrap items-baseline justify-center gap-x-3">
         <h2 className="bg-gradient-to-r from-cyan-300 via-sky-300 to-fuchsia-400 bg-clip-text text-center text-5xl font-black uppercase tracking-tight text-transparent">
@@ -27,7 +23,7 @@ export function LandingScreen({
       <p className="mt-4 max-w-md text-center text-sm text-slate-400">
         {t(
           'Multiplayer bug-hunting on broken Python code. Qualifier time trial, seeded 1v1 knockout, Best-of-3 rounds.',
-          'Multiplayer hledání bugů v rozbitém Python kódu. Kvalifikační časová ztráta, nasazený 1v1 pavouk, zápasy na 3 výhry.',
+          'Multiplayer hledání bugů v rozbitém Python kódu. Kvalifikace na čas, nasazený 1v1 pavouk, zápasy na 3 výhry.',
         )}
       </p>
 
@@ -38,12 +34,12 @@ export function LandingScreen({
           className="rounded-2xl border border-cyan-400/40 bg-cyan-500/10 p-6 text-left transition hover:border-cyan-300 hover:bg-cyan-500/20"
         >
           <div className="text-2xl font-black uppercase tracking-wider text-cyan-200">
-            {t('Host', 'Vést hru')}
+            {t('Host', 'Hostit hru')}
           </div>
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
             {t(
               'Pick the bug categories, get a room code and run the tournament from the host panel.',
-              'Vyber kategorie bugů, získej kód místnosti a veď turnaj z panelu vedoucího.',
+              'Vyber kategorie bugů, získej kód místnosti a veď turnaj z panelu hostitele.',
             )}
           </p>
         </button>
@@ -58,7 +54,7 @@ export function LandingScreen({
           <p className="mt-2 text-xs leading-relaxed text-slate-400">
             {t(
               'Enter the room code and your nickname, then race everyone to the buggy token.',
-              'Zadej kód místnosti a přezdívku, pak závoď s ostatními na bugový token.',
+              'Zadej kód místnosti a přezdívku, pak závoď, kdo najde bugový token první.',
             )}
           </p>
         </button>
@@ -69,18 +65,8 @@ export function LandingScreen({
         onClick={onSolo}
         className="mt-8 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-slate-300 transition hover:bg-white/10"
       >
-        ⚡ {t('Single player — pick categories, play with bots', 'Single player — vyber kategorie, hreje proti botům')}
+        ⚡ {t('Single player — pick categories, play with bots', 'Single player — vyber kategorie, hraj proti botům')}
       </button>
-
-      {hostCode && (
-        <button
-          type="button"
-          onClick={onReturnToHost}
-          className="mt-3 rounded-lg border border-amber-400/40 bg-amber-500/10 px-4 py-2 text-xs font-bold uppercase tracking-widest text-amber-200 transition hover:bg-amber-500/20"
-        >
-          ↩ {t('Return to host screen', 'Zpět na obrazovku vedoucího')} ({hostCode})
-        </button>
-      )}
     </div>
   )
 }

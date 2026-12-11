@@ -53,7 +53,7 @@ export function LiveMatchCard({ state }: { state: TournamentState }) {
             return state.now < (live.lockouts[id] ?? 0) ? (
               <span className="text-rose-400">{t('locked', 'zablokován')}</span>
             ) : (
-              <span className="text-cyan-400 live-pulse">{t('hunting', 'hledá')}</span>
+              <span className="text-cyan-400 live-pulse">{t('hunting', 'loví')}</span>
             )
           }
           return (
@@ -141,7 +141,7 @@ export function MatchScreen({
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
           <Chip tone={live.misclicks[meId] ? 'rose' : 'slate'}>
-            {t('Your misclicks', 'Tvé omyly')} {live.misclicks[meId] ?? 0}
+            {t('Your misclicks', 'Tvé špatné kliky')} {live.misclicks[meId] ?? 0}
           </Chip>
           {myMatch && live.outcomes[myMatch.id]?.winner === meId && (
             <Chip tone="lime">{t('Found it — fastest of the pair!', 'Našel jsi to — nejrychlejší z dvojice!')}</Chip>

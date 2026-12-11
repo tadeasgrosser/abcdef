@@ -11,7 +11,7 @@ export function LobbyScreen({ state }: { state: TournamentState }) {
       <Panel className="w-full max-w-md p-6 rise">
         <SectionTitle>{t('Lobby', 'Čekárna')}</SectionTitle>
         <p className="mt-2 text-sm text-slate-400">
-          {t('Waiting for the host to start the qualifier.', 'Čeká se, až vedoucí spustí kvalifikaci.')}
+          {t('Waiting for the host to start the qualifier.', 'Čeká se, až hostitel spustí kvalifikaci.')}
         </p>
         <div className="mt-5 space-y-1.5">
           {state.joinOrder.map((id, index) => (

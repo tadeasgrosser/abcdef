@@ -1,10 +1,9 @@
 import type { GameConnection } from '../../engine/transport/GameConnection'
 import type { TournamentState } from '../../engine/types'
 import { SNIPPETS } from '../../config/snippets'
-import { categoryLabel } from '../../engine/categories'
 import { SnippetCode } from '../components/SnippetCode'
 import { Chip, Panel, SectionTitle, TimerBar } from '../components/ui'
-import { fmtSec, myRoundResult, name } from '../lib'
+import { categoryName, fmtSec, myRoundResult, name } from '../lib'
 import { t } from '../i18n'
 
 export function QualifierScreen({
@@ -29,13 +28,13 @@ export function QualifierScreen({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {round.isSuddenDeath ? (
-              <Chip tone="rose">{t('Sudden Death', 'Vděčné kolo')}</Chip>
+              <Chip tone="rose">{t('Sudden Death', 'Náhlá smrt')}</Chip>
             ) : (
               <Chip tone="cyan">
                 {t('Round', 'Kolo')} {round.index + 1}/{state.config.qualifierRounds}
               </Chip>
             )}
-            <Chip tone="magenta">{categoryLabel(snippet.category)}</Chip>
+            <Chip tone="magenta">{categoryName(snippet.category)}</Chip>
             <Chip tone="slate">{'★'.repeat(snippet.difficulty)}</Chip>
           </div>
           <span
@@ -59,7 +58,7 @@ export function QualifierScreen({
             </Chip>
             {me.outcome !== 'playing' && (
               <Chip tone="lime">
-                {t('Locked in', 'Zamčeno na')} {me.timeMs !== null ? fmtSec(me.timeMs) : '—'}
+                {t('Locked in', 'Zamčeno')} {me.timeMs !== null ? fmtSec(me.timeMs) : '—'}
               </Chip>
             )}
           </div>
@@ -93,7 +92,7 @@ export function QualifierScreen({
                 </span>
                 {result.outcome === 'playing' ? (
                   locked ? (
-                    <span className="text-rose-400">{t('locked', 'zamčený')}</span>
+                    <span className="text-rose-400">{t('locked', 'zablokován')}</span>
                   ) : (
                     <span className="text-cyan-400 live-pulse">{t('hunting', 'loví')}</span>
                   )

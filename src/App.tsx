@@ -8,6 +8,7 @@ import { generateRoomCode } from './engine/roomCode'
 import type { TournamentState } from './engine/types'
 import { Chip } from './ui/components/ui'
 import { getLang, setLang, subscribeLang, type Lang } from './ui/i18n'
+import { getTheme, setTheme, subscribeTheme, type Theme } from './ui/theme'
 import { stageLabel } from './ui/lib'
 import { JoinScreen } from './ui/screens/JoinScreen'
 import { LandingScreen } from './ui/screens/LandingScreen'
@@ -73,20 +74,7 @@ function PlayerScreen({
 
 function newRoomConnection(): { conn: GameConnection; code: string } {
   const code = generateRoomCode()
-  try {
-    localStorage.setItem('pybug:host', code)
-  } catch {
-    /* storage unavailable */
-  }
   return { conn: createWebSocketConnection(code), code }
-}
-
-function storedHostCode(): string | null {
-  try {
-    return localStorage.getItem('pybug:host')
-  } catch {
-    return null
-  }
 }
 
 export default function App() {
@@ -98,13 +86,13 @@ export default function App() {
   const [muted, setMuted] = useState(isMuted)
   const [lang, setLangState] = useState<Lang>(getLang)
   useEffect(() => subscribeLang(() => setLangState(getLang())), [])
-  const [hostCode, setHostCode] = useState(storedHostCode)
+  const [theme, setThemeState] = useState<Theme>(getTheme)
+  useEffect(() => subscribeTheme(() => setThemeState(getTheme())), [])
   const state = useGame(conn)
   useSoundFx(state)
 
   const startHost = () => {
-    const { conn: next, code } = newRoomConnection()
-    setHostCode(code)
+    const { conn: next } = newRoomConnection()
     setPurpose('host')
     setConn(next)
     setView('host')
@@ -113,7 +101,6 @@ export default function App() {
 
   const startSolo = () => {
     const { conn: next, code } = newRoomConnection()
-    setHostCode(code)
     setPurpose('solo')
     setSoloCode(code)
     setConn(next)
@@ -134,14 +121,6 @@ export default function App() {
     setSoloCode(null)
     setView('player')
     setEntry('landing')
-  }
-
-  const returnToHost = () => {
-    if (!hostCode) return
-    setPurpose('host')
-    setConn(createWebSocketConnection(hostCode))
-    setView('host')
-    setEntry('app')
   }
 
   const continueSetup = (setupConn: GameConnection) => {
@@ -188,6 +167,14 @@ export default function App() {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm transition hover:bg-white/10"
+              title="Theme / Motiv"
+            >
+              {theme === 'dark' ? '☀️' : '🌙'}
+            </button>
+            <button
+              type="button"
               onClick={() => setLang(lang === 'en' ? 'cz' : 'en')}
               className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-300 transition hover:bg-white/10"
               title="Language / Jazyk"
@@ -207,13 +194,7 @@ export default function App() {
 
         <main className="mt-6">
           {entry === 'landing' ? (
-            <LandingScreen
-              onHost={startHost}
-              onPlay={startPlay}
-              onSolo={startSolo}
-              hostCode={hostCode}
-              onReturnToHost={returnToHost}
-            />
+            <LandingScreen onHost={startHost} onPlay={startPlay} onSolo={startSolo} />
           ) : entry === 'host-setup' ? (
             conn ? (
               <HostSetupScreen

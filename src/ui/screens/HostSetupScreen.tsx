@@ -51,7 +51,7 @@ export function HostSetupScreen({
     <div className="flex justify-center py-10">
       <Panel className="w-full max-w-xl p-6 rise">
         <SectionTitle>
-          {solo ? t('Single player run', 'Hra pro jednoho hráče') : t('Host a tournament', 'Vést turnaj')}
+          {solo ? t('Single player run', 'Hra pro jednoho hráče') : t('Host a tournament', 'Hostit turnaj')}
         </SectionTitle>
         <p className="mt-2 text-sm text-slate-400">
           {solo
@@ -161,7 +161,7 @@ export function HostSetupScreen({
           </Button>
           <Button className="flex-1" disabled={selected.length === 0} onClick={continueRun}>
             {solo
-              ? t('Start solo run ▸', 'Start ▸')
+              ? t('Start solo run ▸', 'Spustit ▸')
               : t('Continue → Get room code', 'Pokračovat → Kód místnosti')}
           </Button>
         </div>
