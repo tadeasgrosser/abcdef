@@ -6,6 +6,7 @@ interface Env {
   GAME_ROOM: DurableObjectNamespace
   CHALLENGE_BOARD: DurableObjectNamespace
   ASSETS: Fetcher
+  ADMIN_KEY?: string
 }
 
 interface Session {
@@ -206,6 +207,21 @@ export class ChallengeBoard {
       }
       return Response.json({ entries: await this.read(rounds) })
     }
+    if (url.pathname.endsWith('/reset') && request.method === 'POST') {
+      const rounds = url.searchParams.get('rounds')
+      if (rounds === 'all') {
+        const keys: string[] = []
+        for (const n of CHALLENGE_ROUNDS) keys.push(`board:${n}`)
+        await this.ctx.storage.delete(keys)
+        return Response.json({ ok: true })
+      }
+      const n = Number(rounds)
+      if (!CHALLENGE_ROUNDS.has(n)) {
+        return new Response('Invalid rounds', { status: 400 })
+      }
+      await this.ctx.storage.delete(`board:${n}`)
+      return Response.json({ ok: true })
+    }
     if (url.pathname.endsWith('/score') && request.method === 'POST') {
       let body: { rounds?: number; name?: string; totalMs?: number; misclicks?: number }
       try {
@@ -255,6 +271,11 @@ export default {
       }
       const id = env.GAME_ROOM.idFromName(code)
       return env.GAME_ROOM.get(id).fetch(request)
+    }
+    if (url.pathname === '/api/challenge/reset') {
+      if (!env.ADMIN_KEY || request.headers.get('x-admin-key') !== env.ADMIN_KEY) {
+        return new Response('Forbidden', { status: 403 })
+      }
     }
     if (url.pathname.startsWith('/api/challenge/')) {
       const id = env.CHALLENGE_BOARD.idFromName('global')

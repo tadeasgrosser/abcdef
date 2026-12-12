@@ -19,6 +19,31 @@ export function LeaderboardPageScreen() {
   const [error, setError] = useState(false)
   const loading = loadedFor !== rounds
 
+  const resetBoard = () => {
+    const what = window.prompt(
+      t(
+        `Reset the ${rounds}-round board? Type YES to confirm.`,
+        `Vymazat žebříček pro ${rounds} kol? Napiš YES pro potvrzení.`,
+      ),
+    )
+    if (what !== 'YES') return
+    const key = window.prompt(t('Admin key:', 'Admin klíč:'))
+    if (!key) return
+    fetch(`/api/challenge/reset?rounds=${rounds}`, {
+      method: 'POST',
+      headers: { 'x-admin-key': key },
+    })
+      .then((res) => {
+        if (!res.ok) {
+          window.alert(res.status === 403 ? t('Wrong key.', 'Špatný klíč.') : t('Reset failed.', 'Vymazání se nepodařilo.'))
+          return
+        }
+        setLoadedFor(null)
+        load(rounds)
+      })
+      .catch(() => window.alert(t('Reset failed.', 'Vymazání se nepodařilo.')))
+  }
+
   const load = useCallback((n: number) => {
     fetch(`/api/challenge/board?rounds=${n}`)
       .then(async (res) => {
@@ -108,6 +133,13 @@ export function LeaderboardPageScreen() {
           </div>
         )}
       </Panel>
+      <button
+        type="button"
+        onClick={resetBoard}
+        className="mt-4 text-[10px] uppercase tracking-widest text-slate-600 transition hover:text-rose-300"
+      >
+        {t('Reset this board', 'Vymazat tento žebříček')}
+      </button>
     </div>
   )
 }
