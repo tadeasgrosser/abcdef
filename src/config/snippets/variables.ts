@@ -10,6 +10,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'c',
     explanation: "The variable `c` was never created, so Python raises NameError. The value is stored in `b`: write `a * b`.",
+    explanationCs: 'Součet se spočítal do `soucet`, ale program vypíše jen `b` (7). Vypiš `soucet`, vyjde 10.',
   },
   {
     id: 'var-62',
@@ -20,6 +21,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'cena',
     explanation: "The discount was saved into `vysledek`, but the program prints the unchanged `cena`. Print `vysledek`.",
+    explanationCs: 'Sleva se uložila do `vysledek`, ale program vypíše nezměněné `cena`. Vypiš `vysledek`.',
   },
   {
     id: 'var-63',
@@ -30,6 +32,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'bodyy',
     explanation: "`bodyy` (double y) doesn't exist — only `body` does. Python is spelling-sensitive, so this is a NameError.",
+    explanationCs: '`bodyy` (s dvěma y) neexistuje — existuje jen `body`. Python rozlišuje přesný zápis jmen, takže vznikne NameError.',
   },
   {
     id: 'var-64',
@@ -40,6 +43,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: 'b',
     explanation: 'The sum was computed into `soucet`, but the program prints just `b` (7). Print `soucet` to get 10.',
+    explanationCs: 'Součet se spočítal do `soucet`, ale program vypíše jen `b` (7). Vypiš `soucet`, vyjde 10.',
   },
   {
     id: 'var-65',
@@ -50,6 +54,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'a',
     explanation: '`a = b` destroys the old value of a (1), so both end up 2. Swap in one step: `a, b = b, a`.',
+    explanationCs: '`a = b` přepíše starou hodnotu a (1), takže obě proměnné skončí na 2. Prohoď najednou: `a, b = b, a`.',
   },
   {
     id: 'var-66',
@@ -61,6 +66,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugMatch: 'a',
     bugOccurrence: 1,
     explanation: 'The second operand should be `b`. As written it prints 8 (4 + 4) instead of 10.',
+    explanationCs: 'Druhý operand má být `b`. Takto to vypíše 8 (4 + 4) místo 10.',
   },
   {
     id: 'var-67',
@@ -71,6 +77,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'x',
     explanation: "The function computes `zdvojnasobeno` but returns the untouched parameter `x`, so it returns 5 instead of 10.",
+    explanationCs: 'Položka skončila v `seznam_a`, takže výpis `seznam_b` ukáže prázdný seznam. Vypiš `seznam_a`.',
   },
   {
     id: 'var-68',
@@ -81,6 +88,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: 'seznam_b',
     explanation: 'The item went into `seznam_a`, so printing `seznam_b` shows an empty list. Print `seznam_a`.',
+    explanationCs: 'Položka skončila v `seznam_a`, takže výpis `seznam_b` ukáže prázdný seznam. Vypiš `seznam_a`.',
   },
   {
     id: 'var-69',
@@ -91,6 +99,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'jmeno',
     explanation: 'The condition compares the name with 18 — a str vs int comparison that raises TypeError. Use `vek >= 18`.',
+    explanationCs: 'Podmínka porovnává jméno s 18 — text s číslem, což vyhodí TypeError. Použij `vek >= 18`.',
   },
   {
     id: 'var-70',
@@ -101,6 +110,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: 'cislo',
     explanation: 'After the loop, `cislo` holds only the last item (3). The total lives in `soucet`.',
+    explanationCs: 'Po cyklu obsahuje `cislo` jen poslední položku (3). Celkový součet je v `soucet`.',
   },
   {
     id: 'var-71',
@@ -111,6 +121,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'Jmeno',
     explanation: 'Names are case-sensitive: `Jmeno` and `jmeno` are two different things, so this raises NameError.',
+    explanationCs: 'Jména rozlišují velikost písmen: `Jmeno` a `jmeno` jsou dvě různé věci, takže vznikne NameError.',
   },
   {
     id: 'var-72',
@@ -121,6 +132,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'zaklad',
     explanation: 'The new value was stored in `vysledek`, but the program prints the old `zaklad` (10 instead of 15).',
+    explanationCs: 'Nová hodnota se uložila do `vysledek`, ale program vypíše staré `zaklad` (10 místo 15).',
   },
   {
     id: 'var-73',
@@ -131,6 +143,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 4,
     bugMatch: 'b',
     explanation: 'The call squares `b` (81), but the task was to square `a`. Pass `a` to get 16.',
+    explanationCs: 'Volání umocní `b` (81), ale úkolem bylo umocnit `a`. Pošli funkci `a`, vyjde 16.',
   },
   {
     id: 'var-74',
@@ -141,6 +154,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'delka',
     explanation: 'The label says "Šířka" but the value printed is `delka`. Print `sirka`.',
+    explanationCs: 'Popisek říká "Šířka", ale vypisuje se `delka`. Vypiš `sirka`.',
   },
   {
     id: 'var-75',
@@ -151,6 +165,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: 'liche',
     explanation: 'The list contains even numbers, but the loop counts them into `liche`. It should be `sude += 1`.',
+    explanationCs: 'Seznam obsahuje sudá čísla, ale cyklus je počítá do `liche`. Má být `sude += 1`.',
   },
   {
     id: 'var-76',
@@ -161,6 +176,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'vstup',
     explanation: '`vstup` is still the text "5"; adding 10 to a str raises TypeError. The converted number is in `cislo`.',
+    explanationCs: '`vstup` je pořád text "5"; přičtení 10 k textu vyhodí TypeError. Převedené číslo je v `cislo`.',
   },
   {
     id: 'var-77',
@@ -171,6 +187,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'x',
     explanation: 'The computed value is in `y`, but the program prints the unchanged `x` (12 instead of 10).',
+    explanationCs: 'Spočítaná hodnota je v `y`, ale program vypíše nezměněné `x` (12 místo 10).',
   },
   {
     id: 'var-78',
@@ -181,6 +198,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'pocet',
     explanation: "`pocet` doesn't exist — the value is stored in `celkem`. This raises NameError.",
+    explanationCs: 'Parametr `skore` je lokální kopie; změna se nedotkne vnější proměnné. Vrať hodnotu přes return.',
   },
   {
     id: 'var-79',
@@ -191,6 +209,7 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'skore',
     explanation: 'The parameter `skore` is a local copy; changing it does not affect the outer variable. Return the value instead.',
+    explanationCs: 'Parametr `skore` je lokální kopie; změna se nedotkne vnější proměnné. Vrať hodnotu přes return.',
   },
   {
     id: 'var-80',
@@ -201,5 +220,6 @@ export const VARIABLE_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'x',
     explanation: 'The for loop reuses the name `x`, so after it finishes x is 2 and 100 is lost. Use a different loop variable.',
+    explanationCs: 'Cyklus for znovu používá jméno `x`, takže po skončení je v x 2 a stovka se ztratí. Použij jinou proměnnou cyklu.',
   },
 ]

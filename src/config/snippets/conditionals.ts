@@ -10,6 +10,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 5,
     bugMatch: 'elif',
     explanation: 'The last elif repeats `cislo > 0`, so `cislo == 0` never prints "Nula". It should be `elif cislo == 0:`.',
+    explanationCs: 'Poslední elif opakuje podmínku `cislo > 0`, takže `cislo == 0` nikdy nevypíše "Nula". Má být `elif cislo == 0:`.',
   },
   {
     id: 'con-22',
@@ -20,6 +21,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '>=',
     explanation: 'Conditions are checked top to bottom. 95 matches `>= 60` first, so "Výborně" never runs. Check the highest threshold first.',
+    explanationCs: 'Podmínky se vyhodnocují shora dolů. Číslo 95 nejdřív spadne do `>= 60`, takže "Výborně" se nikdy nevypíše. Nejdřív testuj nejvyšší práh.',
   },
   {
     id: 'con-23',
@@ -30,6 +32,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'or',
     explanation: 'Every number is either > 0 or <= 0, so `or` makes the condition always true. The else branch is dead code.',
+    explanationCs: 'Každé číslo je buď > 0, nebo <= 0, takže podmínka s `or` platí vždy. Větev else je mrtvý kód.',
   },
   {
     id: 'con-24',
@@ -40,6 +43,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'and',
     explanation: 'No number is both > 10 and < 5, so this can never be true. Probably `or` was meant.',
+    explanationCs: 'Žádné číslo není zároveň > 10 a < 5, takže tohle nemůže nikdy platit. Pravděpodobně mělo být `or`.',
   },
   {
     id: 'con-25',
@@ -50,6 +54,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 5,
     bugMatch: 'elif',
     explanation: 'The second and third elif test the same thing. Once one matches, the rest are skipped, so "Jiný den" is unreachable.',
+    explanationCs: 'Druhý a třetí elif testují totéž. Jakmile jeden sedí, ostatní se přeskočí, takže "Jiný den" se nedostane ke slovu.',
   },
   {
     id: 'con-26',
@@ -60,6 +65,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: 'elif',
     explanation: 'Nothing handles negative numbers, so -5 prints nothing. A final `else:` would catch them.',
+    explanationCs: 'Záporná čísla nikdo neobsłuží, takže pro -5 se nevypíše nic. Finální `else:` je zachytí.',
   },
   {
     id: 'con-27',
@@ -70,6 +76,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'vek',
     explanation: '`"18"` is a string, and in Python 3 comparing str with int raises TypeError. Convert first: `vek = int(v)`.',
+    explanationCs: '"18" je text a v Pythonu 3 nelze porovnávat text s číslem — vznikne TypeError. Nejdřív převeď: `vek = int(v)`.',
   },
   {
     id: 'con-28',
@@ -80,6 +87,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 5,
     bugMatch: 'else',
     explanation: 'The else is indented at the inner if level, so it pairs with `teplota > 35`. Dedent it to pair with the outer if.',
+    explanationCs: 'Else je odsazený na úrovni vnitřního if, takže patří k podmínce `teplota > 35`. Posuň ho ven, aby patřil k vnějšímu if.',
   },
   {
     id: 'con-29',
@@ -90,6 +98,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '<',
     explanation: 'Every number below 0 is also below 10, so the first branch always wins and "Mráz" never prints. Check `< 0` first.',
+    explanationCs: 'Každé číslo menší než 0 je i menší než 10, takže první větev vždy vyhrá a "Mráz" se nikdy nevypíše. Testuj nejdřív `< 0`.',
   },
   {
     id: 'con-30',
@@ -100,6 +109,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'polozky',
     explanation: 'An empty list counts as False, so the branches are backwards. Test `if not polozky:` for "prázdný".',
+    explanationCs: 'Prázdný seznam se počítá jako False, takže větve jsou obráceně. Pro "prázdný" použij `if not polozky:`.',
   },
   {
     id: 'con-31',
@@ -110,6 +120,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: 'if',
     explanation: 'Both ifs run independently, so grade 1 prints two lines. Use `elif` so only one branch fires.',
+    explanationCs: 'Oba ify běží nezávisle, takže známka 1 vypíše dva řádky. Použij `elif`, aby se spustila jen jedna větev.',
   },
   {
     id: 'con-32',
@@ -120,6 +131,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '<',
     explanation: 'The logic is inverted: `vek < 18` means a minor, not an adult. It should be `if vek >= 18:`.',
+    explanationCs: 'Logika je přehozená: `vek < 18` znamená nezletilého, ne dospělého. Má být `if vek >= 18:`.',
   },
   {
     id: 'con-33',
@@ -130,6 +142,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'and',
     explanation: 'A number cannot have remainder 0 and 1 after dividing by 2 at the same time, so `and` makes it always false.',
+    explanationCs: 'Číslo nemůže mít po dělení 2 zbytek 0 a 1 zároveň, takže podmínka s `and` nikdy neplatí.',
   },
   {
     id: 'con-34',
@@ -140,6 +153,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'in',
     explanation: '`"ahoj" in "a"` asks whether the whole word fits inside one letter. Swap the operands: `pismeno in "ahoj"`.',
+    explanationCs: '"ahoj" in "a" se ptá, jestli se celé slovo vejde do jednoho písmene. Prohoď operandy: `pismeno in "ahoj"`.',
   },
   {
     id: 'con-35',
@@ -150,6 +164,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'not',
     explanation: '`not` binds tighter than `and`, so this is `(not a) and b` = False. Use parentheses: `not (a and b)`.',
+    explanationCs: '`not` váže víc než `and`, takže tohle je `(not a) and b` = False. Použij závorky: `not (a and b)`.',
   },
   {
     id: 'con-36',
@@ -160,6 +175,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: 'elif',
     explanation: 'Neither branch covers x == 0, so nothing prints. Add `else: print("Nula")`.',
+    explanationCs: 'Ani jedna větev nepokrývá x == 0, takže se nic nevypíše. Přidej `else: print("Nula")`.',
   },
   {
     id: 'con-37',
@@ -170,6 +186,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 0,
     bugMatch: '==',
     explanation: 'Floats are stored with rounding errors: 0.1 + 0.2 is 0.30000000000000004. Compare with a tolerance or `math.isclose`.',
+    explanationCs: 'Desetinná čísla se ukládají s zaokrouhlovací chybou: 0.1 + 0.2 je 0.30000000000000004. Porovnávej s tolerancí nebo přes `math.isclose`.',
   },
   {
     id: 'con-38',
@@ -180,6 +197,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '<',
     explanation: 'A score of 40 fails but prints "Prošel". The sign is backwards: it should be `skore >= 50`.',
+    explanationCs: 'Skóre 40 propadá, ale přesto vypíše "Prošel". Znaménko je přehozené: má být `skore >= 50`.',
   },
   {
     id: 'con-39',
@@ -190,6 +208,7 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: 'or',
     explanation: '`and` binds tighter than `or`, so this reads `(castka > 1000 and sleva) or vip`. Wrap the or-part: `castka > 1000 and (sleva or vip)`.',
+    explanationCs: '`and` váže víc než `or`, takže se to čte jako `(castka > 1000 and sleva) or vip`. Ozavýkuj část s or: `castka > 1000 and (sleva or vip)`.',
   },
   {
     id: 'con-40',
@@ -200,5 +219,6 @@ export const CONDITIONAL_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'body',
     explanation: 'The number 0 is falsy, so 0 points falls through to "Chyba vstupu". Test explicitly: `if body > 0:`.',
+    explanationCs: 'Číslo 0 je nepravdivé (falsy), takže 0 bodů spadne do "Chyba vstupu". Testuj explicitně: `if body > 0:`.',
   },
 ]

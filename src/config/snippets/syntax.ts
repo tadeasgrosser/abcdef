@@ -11,6 +11,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugMatch: ':',
     bugGap: 4,
     explanation: 'Every if header must end with a colon. Python reads `if vek >= 18` and stops with a SyntaxError because the `:` is missing — click the empty space where the colon belongs.',
+    explanationCs: 'Hlavička každého if musí končit dvojtečkou. Python načte `if vek >= 18` a spadne s chybou SyntaxError, protože `:` chybí — klikni na prázdné místo, kde má dvojtečka být.',
   },
   {
     id: 'syn-02',
@@ -21,6 +22,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 0,
     bugMatch: 'print',
     explanation: 'The call opened with `print(` but was never closed. Every `(` needs a matching `)`.',
+    explanationCs: 'Volání se otevřelo s `print(`, ale už se nezavřelo. Každá `(` potřebuje svou `)`.',
   },
   {
     id: 'syn-03',
@@ -31,6 +33,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '=',
     explanation: '`=` assigns a value, `==` compares two values. Conditions must use `==`.',
+    explanationCs: '`=` přiřazuje hodnotu, `==` porovnává dvě hodnoty. V podmínkách patří `==`.',
   },
   {
     id: 'syn-04',
@@ -42,6 +45,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugMatch: ':',
     bugGap: 4,
     explanation: 'A while header also ends with a colon: `while n > 0:`.',
+    explanationCs: 'Hlavička while taky končí dvojtečkou: `while n > 0:`.',
   },
   {
     id: 'syn-05',
@@ -52,6 +56,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 0,
     bugMatch: '"Dobrý den',
     explanation: 'The string opened with `"` but never closes, so Python keeps reading to the end of the line and fails.',
+    explanationCs: 'Text se otevřel uvozovkou `"`, ale už se nezavřel, takže Python čte až do konce řádku a spadne.',
   },
   {
     id: 'syn-06',
@@ -62,6 +67,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'b',
     explanation: 'This line is indented but no block (if/while/def...) was opened above it. Python reports an unexpected indent.',
+    explanationCs: 'Tenhle řádek je odsazený, ale žádný blok (if/while/def...) nad ním nebyl otevřený. Python hlásí neočekávané odsazení.',
   },
   {
     id: 'syn-07',
@@ -73,6 +79,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugMatch: ':',
     bugGap: 1,
     explanation: '`else` needs a colon too: `else:`.',
+    explanationCs: 'I `else` potřebuje dvojtečku: `else:`.',
   },
   {
     id: 'syn-08',
@@ -83,6 +90,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 0,
     bugMatch: '10',
     explanation: 'Assignment goes name = value. You cannot assign to the number 10; write `x = 10`.',
+    explanationCs: 'Přiřazení jde jméno = hodnota. Do čísla 10 přiřazovat nejdou; napiš `x = 10`.',
   },
   {
     id: 'syn-09',
@@ -93,6 +101,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 0,
     bugMatch: '3',
     explanation: 'List items are separated by commas. `2 3` needs to be `2, 3`.',
+    explanationCs: 'Položky seznamu se oddělují čárkami. `2 3` má být `2, 3`.',
   },
   {
     id: 'syn-10',
@@ -103,6 +112,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 0,
     bugMatch: ':',
     explanation: 'Function arguments are separated by commas: `print("Body", 12)`. A colon is not allowed here.',
+    explanationCs: 'Argumenty funkcí se oddělují čárkami: `print("Body", 12)`. Dvojtečka tu nesmí být.',
   },
   {
     id: 'syn-11',
@@ -113,6 +123,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 0,
     bugMatch: '+',
     explanation: '`+` needs a value on both sides. The right operand is missing.',
+    explanationCs: '`+` potřebuje hodnotu na obou stranách. Pravý operand chybí.',
   },
   {
     id: 'syn-12',
@@ -123,6 +134,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'whlie',
     explanation: '`whlie` is not a Python keyword. Keywords must be spelled exactly: `while`.',
+    explanationCs: '`whlie` není klíčové slovo Pythonu. Klíčová slova se píší přesně: `while`.',
   },
   {
     id: 'syn-13',
@@ -134,6 +146,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugMatch: ']',
     bugOccurrence: 1,
     explanation: 'There is one `]` too many. Every opening `[` needs exactly one closing `]`.',
+    explanationCs: 'Je tam jedna `]` navíc. Každá otevírací `[` potřebuje právě jednu zavírací `]`.',
   },
   {
     id: 'syn-14',
@@ -145,6 +158,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugMatch: ':',
     bugGap: 4,
     explanation: 'A function definition header ends with a colon: `def pozdrav():`.',
+    explanationCs: 'Hlavička definice funkce končí dvojtečkou: `def pozdrav():`.',
   },
   {
     id: 'syn-15',
@@ -155,6 +169,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 0,
     bugMatch: '1',
     explanation: 'Names cannot start with a digit. Use `cislo1 = 7` instead.',
+    explanationCs: 'Jména nesmí začínat číslicí. Použij místo toho `cislo1 = 7`.',
   },
   {
     id: 'syn-16',
@@ -166,6 +181,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugMatch: ':',
     bugGap: 7,
     explanation: 'A for header ends with a colon: `for i in range(3):`.',
+    explanationCs: 'Hlavička for končí dvojtečkou: `for i in range(3):`.',
   },
   {
     id: 'syn-17',
@@ -176,6 +192,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 0,
     bugMatch: "'Ahoj\"",
     explanation: "The string opens with `'` but closes with `\"`. The quotes must match: `'Ahoj'` or `\"Ahoj\"`.",
+    explanationCs: 'Stejně jako if a else končí hlavička každého elif dvojtečkou: `elif body >= 70:`.',
   },
   {
     id: 'syn-18',
@@ -187,6 +204,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugMatch: ':',
     bugGap: 4,
     explanation: 'Like if and else, every elif header ends with a colon: `elif body >= 70:`.',
+    explanationCs: 'Stejně jako if a else končí hlavička každého elif dvojtečkou: `elif body >= 70:`.',
   },
   {
     id: 'syn-19',
@@ -197,6 +215,7 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 0,
     bugMatch: '"vek"',
     explanation: 'Key-value pairs in a dict are separated by commas: `{"jmeno": "Eva", "vek": 16}`.',
+    explanationCs: 'Páry klíč–hodnota ve slovníku se oddělují čárkami: `{"jmeno": "Eva", "vek": 16}`.',
   },
   {
     id: 'syn-20',
@@ -207,5 +226,6 @@ export const SYNTAX_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'f"Ahoj {jmeno"',
     explanation: 'The `{` inside an f-string must be closed with `}` before the string ends: `f"Ahoj {jmeno}"`.',
+    explanationCs: '`{` uvnitř f-stringu se musí zavřít `}` dřív, než text skončí: `f"Ahoj {jmeno}"`.',
   },
 ]

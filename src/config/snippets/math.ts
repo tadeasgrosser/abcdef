@@ -10,6 +10,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'b',
     explanation: 'Dividing by 0 raises ZeroDivisionError. Check `if b != 0:` before dividing.',
+    explanationCs: 'Dělením nulou vzniká chyba ZeroDivisionError. Před dělením zkontroluj `if b != 0:`.',
   },
   {
     id: 'mat-82',
@@ -20,6 +21,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '+',
     explanation: '`/` binds tighter than `+`, so this computes a + (b / 2) = 20. Wrap the sum: `(a + b) / 2`.',
+    explanationCs: '`/` váže víc než `+`, takže se počítá a + (b / 2) = 20. Ozávorkuj součet: `(a + b) / 2`.',
   },
   {
     id: 'mat-83',
@@ -30,6 +32,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '2',
     explanation: 'An average divides by the count of items, not by 2. Use `sum(znamky) / len(znamky)`.',
+    explanationCs: 'Průměr se dělí počtem hodnot, ne dvěma. Použij `sum(znamky) / len(znamky)`.',
   },
   {
     id: 'mat-84',
@@ -40,6 +43,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '^',
     explanation: 'In Python `^` is bitwise XOR (4 ^ 2 = 6). The power operator is `**`: `strana ** 2` = 16.',
+    explanationCs: 'V Pythonu je `^` bitový XOR (4 ^ 2 = 6). Mocnina se zapisuje `**`: `strana ** 2` = 16.',
   },
   {
     id: 'mat-85',
@@ -50,6 +54,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 0,
     bugMatch: '//',
     explanation: '`//` throws away the decimal part: 5 // 2 = 2. For the exact half use `/`: 5 / 2 = 2.5.',
+    explanationCs: '`//` zahodí desetinnou část: 5 // 2 = 2. Pro přesnou polovinu použij `/`: 5 / 2 = 2.5.',
   },
   {
     id: 'mat-86',
@@ -60,6 +65,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '10',
     explanation: 'Percent means per 100: `20 / 100` = 0.2, so the discount is 40. Dividing by 10 gives 400.',
+    explanationCs: 'Procento znamená ze sta: `20 / 100` = 0.2, takže sleva je 40. Dělením deseti vyjde 400.',
   },
   {
     id: 'mat-87',
@@ -70,6 +76,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '*',
     explanation: 'A triangle area is base × height ÷ 2. The formula forgot the division: `(zakladna * vyska) / 2`.',
+    explanationCs: 'Obsah trojúhelníku je základ × výška ÷ 2. Vzorec zapomněl dělení: `(zakladna * vyska) / 2`.',
   },
   {
     id: 'mat-88',
@@ -80,6 +87,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '%',
     explanation: '`%` gives the remainder (25 % 50 = 25). For the ratio use `/`: 25 / 50 = 0.5.',
+    explanationCs: '`%` dává zbytek po dělení (25 % 50 = 25). Pro podíl použij `/`: 25 / 50 = 0.5.',
   },
   {
     id: 'mat-89',
@@ -90,6 +98,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '/',
     explanation: 'Division runs first, so this is `a + (b / 2)` = 7, not the average. It needs parentheses: `(a + b) / 2` = 5.',
+    explanationCs: 'Dělení proběhne nejdřív, takže výsledek je `a + (b / 2)` = 7, ne průměr. Chybí závorky: `(a + b) / 2` = 5.',
   },
   {
     id: 'mat-90',
@@ -100,6 +109,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '**',
     explanation: 'Python computes -(3 ** 2) = -9 here, because the minus is applied after the power. Use `(-3) ** 2` to get 9.',
+    explanationCs: 'Python zde spočítá -(3 ** 2) = -9, protože minus se aplikuje až po mocnině. Pro 9 použij `(-3) ** 2`.',
   },
   {
     id: 'mat-91',
@@ -110,6 +120,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '/',
     explanation: 'len([]) is 0, so the division raises ZeroDivisionError. Guard it: `if len(cisla) > 0:`.',
+    explanationCs: 'len([]) je 0, takže dělením vznikne ZeroDivisionError. Ošetři to: `if len(cisla) > 0:`.',
   },
   {
     id: 'mat-92',
@@ -120,6 +131,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '+',
     explanation: 'The perimeter counts both sides twice: `2 * (a + b)`. As written it only adds one pair (10 instead of 20).',
+    explanationCs: 'Obvod počítá obě strany dvakrát: `2 * (a + b)`. Takto se přičte jen jedna dvojice (10 místo 20).',
   },
   {
     id: 'mat-93',
@@ -130,6 +142,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '+',
     explanation: 'A discount lowers the price: `cena - sleva` = 400. Adding gives 600.',
+    explanationCs: 'Sleva cenu snižuje: `cena - sleva` = 400. Sčítáním vyjde 600.',
   },
   {
     id: 'mat-94',
@@ -140,6 +153,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '/',
     explanation: 'Speed is distance ÷ time: `km / hodiny` = 50 km/h. The operands are swapped.',
+    explanationCs: 'Rychlost je vzdálenost ÷ čas: `km / hodiny` = 50 km/h. Operandy jsou prohozené.',
   },
   {
     id: 'mat-95',
@@ -150,6 +164,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'round',
     explanation: 'Rounding first turns 19.8 into 20, so the total is 60 instead of 59.4. Multiply first, round only for display.',
+    explanationCs: 'Zaokrouhlení předem změní 19.8 na 20, takže celkem vyjde 60 místo 59.4. Nejdřív násob, zaokrouhli až pro výpis.',
   },
   {
     id: 'mat-96',
@@ -160,6 +175,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '1',
     explanation: 'Even numbers have remainder 0: `cislo % 2 == 0`. Comparing to 1 tests for odd numbers.',
+    explanationCs: 'Sudá čísla mají zbytek 0: `cislo % 2 == 0`. Porovnáním s 1 testuješ lichá čísla.',
   },
   {
     id: 'mat-97',
@@ -170,6 +186,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '2',
     explanation: 'There are 3 numbers, so divide by 3, not 2. Better: divide by the count of values.',
+    explanationCs: 'Čísla jsou tři, takže se dělí třemi, ne dvěma. Lépe: děl počtem hodnot.',
   },
   {
     id: 'mat-98',
@@ -180,6 +197,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '-',
     explanation: 'Change is what is left after paying: `zaplaceno - cena` = 50. Subtraction order matters.',
+    explanationCs: 'Vrácené peníze jsou to, co zbyde po zaplacení: `zaplaceno - cena` = 50. Pořadí odčítání záleží.',
   },
   {
     id: 'mat-99',
@@ -190,6 +208,7 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '0.20',
     explanation: 'Multiplying by 0.20 gives the discount itself (200). The price after the discount is `cena * 0.80`.',
+    explanationCs: 'Násobením 0.20 dostaneš samotnou slevu (200). Cena po slevě je `cena * 0.80`.',
   },
   {
     id: 'mat-100',
@@ -200,5 +219,6 @@ export const MATH_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '+',
     explanation: 'The sum 30 is not the average. Divide it: `(x + y) / 2` = 15.',
+    explanationCs: 'Součet 30 není průměr. Vyděl: `(x + y) / 2` = 15.',
   },
 ]

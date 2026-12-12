@@ -255,7 +255,9 @@ export function MatchFeedbackScreen({
           <SnippetCode code={snippet.code} bugTokenId={feedback.bugTokenId} />
           <Panel className="border-rose-400/30 p-4">
             <SectionTitle>{t('Why it breaks', 'Proč to nefunguje')}</SectionTitle>
-            <p className="mt-2 text-sm leading-6 text-rose-100">{snippet.explanation}</p>
+            <p className="mt-2 text-sm leading-6 text-rose-100">
+              {t(snippet.explanation, snippet.explanationCs ?? snippet.explanation)}
+            </p>
           </Panel>
         </>
       )}

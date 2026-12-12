@@ -13,6 +13,7 @@ import { stageLabel } from './ui/lib'
 import { JoinScreen } from './ui/screens/JoinScreen'
 import { LandingScreen } from './ui/screens/LandingScreen'
 import { SoloChoiceScreen } from './ui/screens/SoloChoiceScreen'
+import { LeaderboardPageScreen } from './ui/screens/LeaderboardPageScreen'
 import { ChallengeSetupScreen } from './ui/screens/ChallengeSetupScreen'
 import { ChallengeResultScreen } from './ui/screens/ChallengeResultScreen'
 import { HostSetupScreen } from './ui/screens/HostSetupScreen'
@@ -89,7 +90,12 @@ export default function App() {
   const [soloCode, setSoloCode] = useState<string | null>(null)
   const [view, setView] = useState<View>('player')
   const [entry, setEntry] = useState<
-    'landing' | 'solo-choice' | 'host-setup' | 'challenge-setup' | 'app'
+    | 'landing'
+    | 'solo-choice'
+    | 'host-setup'
+    | 'challenge-setup'
+    | 'leaderboard-page'
+    | 'app'
   >('landing')
   const [purpose, setPurpose] = useState<Purpose>(null)
   const [muted, setMuted] = useState(isMuted)
@@ -112,6 +118,12 @@ export default function App() {
     setPurpose(null)
     setConn(null)
     setEntry('solo-choice')
+  }
+
+  const startLeaderboard = () => {
+    setPurpose(null)
+    setConn(null)
+    setEntry('leaderboard-page')
   }
 
   const chooseTournament = () => {
@@ -226,9 +238,16 @@ export default function App() {
 
         <main className="mt-6">
           {entry === 'landing' ? (
-            <LandingScreen onHost={startHost} onPlay={startPlay} onSolo={startSolo} />
+            <LandingScreen
+              onHost={startHost}
+              onPlay={startPlay}
+              onSolo={startSolo}
+              onLeaderboard={startLeaderboard}
+            />
           ) : entry === 'solo-choice' ? (
             <SoloChoiceScreen onTournament={chooseTournament} onChallenge={chooseChallenge} />
+          ) : entry === 'leaderboard-page' ? (
+            <LeaderboardPageScreen />
           ) : entry === 'challenge-setup' ? (
             conn ? (
               <ChallengeSetupScreen onStart={continueChallenge} />

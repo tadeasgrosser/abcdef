@@ -27,6 +27,8 @@ export interface Snippet {
    *  (gap i = before the i-th non-whitespace token; count = end of line) */
   bugGap?: number
   explanation: string
+  /** Czech version of the explanation, shown when the UI language is CZ */
+  explanationCs?: string
 }
 
 export type Stage =

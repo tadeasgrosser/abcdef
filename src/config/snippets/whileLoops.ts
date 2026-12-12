@@ -10,6 +10,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'cislo',
     explanation: 'The loop body never updates `cislo`, so the condition stays true forever — an infinite loop.',
+    explanationCs: 'Tělo cyklu nikdy nezmění `cislo`, takže podmínka platí navždy — nekonečný cyklus.',
   },
   {
     id: 'whl-42',
@@ -20,6 +21,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: '+=',
     explanation: 'The loop runs while x > 0, but `x += 1` makes x grow. It needs `x -= 1` to reach 0 and stop.',
+    explanationCs: 'Cyklus běží, dokud x > 0, ale `x += 1` x zvětšuje. Potřebuje `x -= 1`, aby došel k nule a skončil.',
   },
   {
     id: 'whl-43',
@@ -30,6 +32,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '<',
     explanation: '`i < 5` stops before 5, printing only 1–4. For 1 through 5 use `while i <= 5:`.',
+    explanationCs: '`i < 5` skončí před pětkou, vypíše se jen 1–4. Pro 1 až 5 použij `while i <= 5:`.',
   },
   {
     id: 'whl-44',
@@ -40,6 +43,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'while',
     explanation: 'i starts at 10, so `i < 5` is immediately False and the body never runs — not even once.',
+    explanationCs: 'i začíná na 10, takže `i < 5` je rovnou False a tělo se neprovede — ani jednou.',
   },
   {
     id: 'whl-45',
@@ -50,6 +54,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: 'continue',
     explanation: 'When i == 2, `continue` jumps back to the condition before `i += 1` runs, so i stays 2 forever.',
+    explanationCs: 'Když i == 2, `continue` skočí zpět na podmínku dřív, než se provede `i += 1`, takže i zůstane navždy 2.',
   },
   {
     id: 'whl-46',
@@ -60,6 +65,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: '+=',
     explanation: 'Starting at 3 and adding 1 never hits 0, so `cislo != 0` stays true forever. Use `cislo -= 1`.',
+    explanationCs: 'Od tři a přičítáním 1 se nula nikdy netrefuje, takže `cislo != 0` platí navždy. Použij `cislo -= 1`.',
   },
   {
     id: 'whl-47',
@@ -70,6 +76,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 4,
     bugMatch: 'limit',
     explanation: 'Raising `limit` moves the goalposts: the counter chases it forever. Increment `pocitadlo` instead.',
+    explanationCs: 'Zvyšování `limit` posouvá cíl: počítadlo ho honí navždy. Přičítej místo toho `pocitadlo`.',
   },
   {
     id: 'whl-48',
@@ -80,6 +87,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'pop',
     explanation: '`while True` never stops. After two pops the list is empty and `pop()` raises IndexError. Loop `while cisla:`.',
+    explanationCs: '`while True` se nikdy nezastaví. Po dvou pops je seznam prázdný a `pop()` vyhodí IndexError. Cykli přes `while cisla:`.',
   },
   {
     id: 'whl-49',
@@ -90,6 +98,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 4,
     bugMatch: '0',
     explanation: 'The last line resets i to 0 every pass, undoing `i += 1` — the loop never ends. Delete it.',
+    explanationCs: 'Poslední řádek vrací i každým průchodem na 0 a ruší tak `i += 1` — cyklus nikdy nekončí. Smaž ho.',
   },
   {
     id: 'whl-50',
@@ -100,6 +109,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: 'break',
     explanation: '`break` leaves the loop immediately, so only 0 prints and `i += 1` is unreachable.',
+    explanationCs: '`break` cyklus okamžitě opustí, takže se vypíše jen 0 a na `i += 1` se už nedojde.',
   },
   {
     id: 'whl-51',
@@ -110,6 +120,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'odpoved',
     explanation: '`odpoved` is never changed in the body, so the condition stays true forever. Ask for input inside the loop.',
+    explanationCs: '`odpoved` se v těle nikdy nemění, takže podmínka platí navždy. Načitej vstup uvnitř cyklu.',
   },
   {
     id: 'whl-52',
@@ -120,6 +131,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '<=',
     explanation: 'Indexes go 0..len-1. When idx == len(data) the access `data[idx]` raises IndexError. Use `idx < len(data)`.',
+    explanationCs: 'Indexy jdou 0..len-1. Když idx == len(data), přístup `data[idx]` vyhodí IndexError. Použij `idx < len(data)`.',
   },
   {
     id: 'whl-53',
@@ -130,6 +142,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: 'soucet',
     explanation: '`soucet` was never created before `soucet += i`, so Python raises NameError. Start with `soucet = 0`.',
+    explanationCs: '`soucet` nebyl před `soucet += i` vytvořený, takže Python vyhodí NameError. Začni s `soucet = 0`.',
   },
   {
     id: 'whl-54',
@@ -140,6 +153,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '1',
     explanation: '`n * 1` is always n, so n stays 1 and the loop never ends. The intent was probably `n = n * 2`.',
+    explanationCs: '`n * 1` je vždy n, takže n zůstane 1 a cyklus nikdy nekončí. Úmysl byl asi `n = n * 2`.',
   },
   {
     id: 'whl-55',
@@ -150,6 +164,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: '+=',
     explanation: 'A countdown must shrink: `odpocet -= 1`. Adding 1 makes the condition true forever.',
+    explanationCs: 'Odpočet se musí zmenšovat: `odpocet -= 1`. Přičítáním 1 platí podmínka navždy.',
   },
   {
     id: 'whl-56',
@@ -160,6 +175,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: 'stav',
     explanation: 'Any non-empty string counts as True and `stav` never changes, so this loops forever.',
+    explanationCs: 'Každý neprázdný text se počítá jako True a `stav` se nikdy nezmění, takže cyklus běží navždy.',
   },
   {
     id: 'whl-57',
@@ -170,6 +186,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 1,
     bugMatch: '!=',
     explanation: 'x is 0, so `x != 0` is False immediately and nothing prints. The condition contradicts the starting value.',
+    explanationCs: 'x je 0, takže `x != 0` je hned False a nevypíše se nic. Podmínka odporuje počáteční hodnotě.',
   },
   {
     id: 'whl-58',
@@ -180,6 +197,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 2,
     bugMatch: '+=',
     explanation: 'Incrementing first prints 1, 2, 3, 4 instead of 0, 1, 2, 3. Move `i += 1` after the print.',
+    explanationCs: 'Zvýšení před výpisem vypíše 1, 2, 3, 4 místo 0, 1, 2, 3. Přesuň `i += 1` za print.',
   },
   {
     id: 'whl-59',
@@ -190,6 +208,7 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 3,
     bugMatch: '2',
     explanation: 'With a step of 2 the loop only stops if it lands on 5 exactly (here 1→3→5). Starting from 2 it would jump 2→4→6 and never stop. `!=` is fragile with steps — `while cislo < 5:` is always safe.',
+    explanationCs: 'S krokem 2 se cyklus zastaví jen když přesně trefí 5 (zde 1→3→5). Od 2 by skákal 2→4→6 a nikdy by nezastavil. `!=` je u kroků křehké — `while cislo < 5:` je vždy bezpečné.',
   },
   {
     id: 'whl-60',
@@ -200,5 +219,6 @@ export const WHILE_LOOP_SNIPPETS: Snippet[] = [
     bugLine: 4,
     bugMatch: 'pop',
     explanation: 'After `pop(i)` the list shifts left, but i is not advanced, so the element after the removed one is skipped.',
+    explanationCs: 'Po `pop(i)` se seznam posune doleva, ale i se nezvětší, takže prvek za odebraným se přeskočí.',
   },
 ]

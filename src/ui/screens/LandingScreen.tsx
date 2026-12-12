@@ -4,10 +4,12 @@ export function LandingScreen({
   onHost,
   onPlay,
   onSolo,
+  onLeaderboard,
 }: {
   onHost: () => void
   onPlay: () => void
   onSolo: () => void
+  onLeaderboard: () => void
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-14 rise">
@@ -66,6 +68,14 @@ export function LandingScreen({
         className="mt-8 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-slate-300 transition hover:bg-white/10"
       >
         ⚡ {t('Single player — pick categories, play with bots', 'Single player — vyber kategorie, hraj proti botům')}
+      </button>
+
+      <button
+        type="button"
+        onClick={onLeaderboard}
+        className="mt-3 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-widest text-slate-300 transition hover:bg-white/10"
+      >
+        🏅 {t('Leaderboard', 'Žebříček')}
       </button>
     </div>
   )
