@@ -153,7 +153,9 @@ export function stageLabel(state: TournamentState): string {
     case 'qualifier-feedback':
       return t('ROUND REVIEW', 'ROZBOR KOLA')
     case 'leaderboard':
-      return t('QUALIFIER RESULTS', 'VÝSLEDKY KVALIFIKACE')
+      return state.challenge
+        ? t('CHALLENGE RESULT', 'VÝSLEDEK VÝZVY')
+        : t('QUALIFIER RESULTS', 'VÝSLEDKY KVALIFIKACE')
     case 'bracket':
       return t('KNOCKOUT BRACKET', 'VYŘAZOVACÍ PAVOUK')
     case 'match':

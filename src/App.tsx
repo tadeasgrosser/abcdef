@@ -12,6 +12,9 @@ import { getTheme, setTheme, subscribeTheme, type Theme } from './ui/theme'
 import { stageLabel } from './ui/lib'
 import { JoinScreen } from './ui/screens/JoinScreen'
 import { LandingScreen } from './ui/screens/LandingScreen'
+import { SoloChoiceScreen } from './ui/screens/SoloChoiceScreen'
+import { ChallengeSetupScreen } from './ui/screens/ChallengeSetupScreen'
+import { ChallengeResultScreen } from './ui/screens/ChallengeResultScreen'
 import { HostSetupScreen } from './ui/screens/HostSetupScreen'
 import { LobbyScreen } from './ui/screens/LobbyScreen'
 import { QualifierScreen } from './ui/screens/QualifierScreen'
@@ -23,7 +26,7 @@ import { ChampionScreen } from './ui/screens/ChampionScreen'
 import { HostPanel } from './ui/screens/HostPanel'
 
 type View = 'player' | 'host'
-type Purpose = 'host' | 'solo' | null
+type Purpose = 'host' | 'solo' | 'challenge' | null
 
 function Connecting({ onBack }: { onBack: () => void }) {
   return (
@@ -60,7 +63,11 @@ function PlayerScreen({
     case 'qualifier-feedback':
       return <RoundFeedbackScreen state={state} conn={conn} />
     case 'leaderboard':
-      return <LeaderboardScreen state={state} conn={conn} />
+      return state.challenge ? (
+        <ChallengeResultScreen state={state} conn={conn} />
+      ) : (
+        <LeaderboardScreen state={state} conn={conn} />
+      )
     case 'bracket':
       return <BracketScreen state={state} conn={conn} />
     case 'match':
@@ -81,7 +88,9 @@ export default function App() {
   const [conn, setConn] = useState<GameConnection | null>(null)
   const [soloCode, setSoloCode] = useState<string | null>(null)
   const [view, setView] = useState<View>('player')
-  const [entry, setEntry] = useState<'landing' | 'host-setup' | 'app'>('landing')
+  const [entry, setEntry] = useState<
+    'landing' | 'solo-choice' | 'host-setup' | 'challenge-setup' | 'app'
+  >('landing')
   const [purpose, setPurpose] = useState<Purpose>(null)
   const [muted, setMuted] = useState(isMuted)
   const [lang, setLangState] = useState<Lang>(getLang)
@@ -100,12 +109,35 @@ export default function App() {
   }
 
   const startSolo = () => {
+    setPurpose(null)
+    setConn(null)
+    setEntry('solo-choice')
+  }
+
+  const chooseTournament = () => {
     const { conn: next, code } = newRoomConnection()
     setPurpose('solo')
     setSoloCode(code)
     setConn(next)
     setView('player')
     setEntry('host-setup')
+  }
+
+  const chooseChallenge = () => {
+    const { conn: next, code } = newRoomConnection()
+    setPurpose('challenge')
+    setSoloCode(code)
+    setConn(next)
+    setView('player')
+    setEntry('challenge-setup')
+  }
+
+  const continueChallenge = (nickname: string, rounds: number) => {
+    if (!conn || !soloCode) return
+    void conn.join(nickname, soloCode)
+    conn.host.startChallenge(rounds)
+    setView('player')
+    setEntry('app')
   }
 
   const startPlay = () => {
@@ -195,6 +227,14 @@ export default function App() {
         <main className="mt-6">
           {entry === 'landing' ? (
             <LandingScreen onHost={startHost} onPlay={startPlay} onSolo={startSolo} />
+          ) : entry === 'solo-choice' ? (
+            <SoloChoiceScreen onTournament={chooseTournament} onChallenge={chooseChallenge} />
+          ) : entry === 'challenge-setup' ? (
+            conn ? (
+              <ChallengeSetupScreen onStart={continueChallenge} />
+            ) : (
+              <Connecting onBack={backToMenu} />
+            )
           ) : entry === 'host-setup' ? (
             conn ? (
               <HostSetupScreen
@@ -212,7 +252,7 @@ export default function App() {
             ) : (
               <Connecting onBack={backToMenu} />
             )
-          ) : !conn || !state || (!me && purpose !== 'host') ? (
+          ) : !conn || !state || (!me && purpose === null) ? (
             <JoinScreen conn={conn} onConnect={setConn} />
           ) : state ? (
             <PlayerScreen state={state} conn={conn} />

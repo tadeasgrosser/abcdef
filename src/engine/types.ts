@@ -196,6 +196,8 @@ export interface TournamentState {
   predictionLog: Record<PlayerId, Record<string, PredictionRecord>>
   botPlay: boolean
   botDifficulty: BotDifficulty
+  /** Solo challenge run: one player, no bots, qualifier only. */
+  challenge: boolean
   log: LogEntry[]
   config: EngineConfig
 }

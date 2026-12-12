@@ -25,6 +25,7 @@ export interface HostActions {
   startNextMatch(): void
   setTimeScale(scale: number): void
   setGameSetup(qualifierRounds: number, qualifierLimitMs: number): void
+  startChallenge(rounds: number): void
   rematch(): void
   reset(): void
 }
@@ -82,6 +83,7 @@ export function createLocalConnection(snippets: Snippet[] = SNIPPETS): GameConne
       startNextMatch: () => engine.startNextMatch(),
       setTimeScale: (scale) => engine.setTimeScale(scale),
       setGameSetup: (rounds, timerMs) => engine.setGameSetup(rounds, timerMs),
+      startChallenge: (rounds) => engine.startChallenge(rounds),
       rematch: () => engine.rematch(),
       reset: () => engine.reset(),
     },

@@ -20,6 +20,7 @@ type HostCall =
   | { action: 'startNextMatch' }
   | { action: 'setTimeScale'; scale: number }
   | { action: 'setGameSetup'; rounds: number; timerMs: number }
+  | { action: 'startChallenge'; rounds: number }
   | { action: 'rematch' }
   | { action: 'reset' }
 
@@ -125,6 +126,8 @@ export function createWebSocketConnection(roomCode: string): GameConnection {
       send({ t: 'host', call: { action: 'setTimeScale', scale } }),
     setGameSetup: (rounds, timerMs) =>
       send({ t: 'host', call: { action: 'setGameSetup', rounds, timerMs } }),
+    startChallenge: (rounds) =>
+      send({ t: 'host', call: { action: 'startChallenge', rounds } }),
     rematch: () => send({ t: 'host', call: { action: 'rematch' } }),
     reset: () => send({ t: 'host', call: { action: 'reset' } }),
   }

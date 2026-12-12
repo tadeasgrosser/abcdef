@@ -56,6 +56,46 @@ function runTournament(botCount: number, withHuman: boolean, label: string): voi
   )
 }
 
+function runChallenge(rounds: number): void {
+  const engine = new HostEngine(SNIPPETS, {}, mulberry32(97 + rounds))
+  let state = engine.getState()
+  engine.join('Nova', state.roomCode)
+  engine.startChallenge(rounds)
+  state = engine.getState()
+  if (!state.challenge) throw new Error(`challenge ${rounds}: state.challenge not set`)
+
+  let steps = 0
+  while (state.stage !== 'leaderboard' && steps < 2000) {
+    engine.advanceTime(250)
+    state = engine.getState()
+    steps++
+    if (state.stage === 'qualifier' && state.round) {
+      const snippet = SNIPPETS.find((s) => s.id === state.round!.snippetId)
+      const me = state.humanId
+      if (snippet && me && state.round.results[me]?.outcome === 'playing') {
+        const bug = findBugTokenId(snippet, tokenizePython(snippet.code))
+        if (bug) engine.clickQualifier(me, bug)
+      }
+    }
+    if (state.stage === 'qualifier-feedback') engine.forceNextRound()
+  }
+
+  if (state.stage !== 'leaderboard') {
+    throw new Error(`challenge ${rounds}: did not finish (stage=${state.stage})`)
+  }
+  const board = state.leaderboard
+  if (!board || board.length !== 1) {
+    throw new Error(`challenge ${rounds}: leaderboard should have exactly 1 entry`)
+  }
+  if (state.rounds.length !== rounds) {
+    throw new Error(`challenge ${rounds}: played ${state.rounds.length} rounds`)
+  }
+  console.log(
+    `challenge ${rounds}: OK · total=${(board[0].totalMs / 1000).toFixed(1)}s ` +
+      `misclicks=${board[0].misclicks} steps=${steps}`,
+  )
+}
+
 function validateSnippets(): void {
   if (SNIPPETS.length !== 100) {
     throw new Error(`expected 100 snippets, found ${SNIPPETS.length}`)
@@ -101,5 +141,8 @@ runTournament(4, true, 'odd 5 (VIP break expected)')
 runTournament(6, true, 'odd 7 (later-round bye possible)')
 runTournament(6, false, 'even 6 bots only')
 runTournament(7, false, 'odd 7 bots only')
+runChallenge(5)
+runChallenge(10)
+runChallenge(15)
 validateSnippets()
 console.log('All smoke tests passed.')

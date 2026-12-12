@@ -221,6 +221,7 @@ export class HostEngine {
       predictionLog: {},
       botPlay: BOT_PLAY_DEFAULT,
       botDifficulty: this.botDifficulty,
+      challenge: false,
       log: [],
       config: this.config,
     }
@@ -417,6 +418,19 @@ export class HostEngine {
     this.config = { ...this.config, qualifierRounds: rounds, qualifierLimitMs: limit }
     this.state.config = this.config
     this.emit()
+  }
+
+  /** Solo challenge: exactly one player, no bots, qualifier rounds only. */
+  startChallenge(qualifierRounds: number): void {
+    if (this.state.stage !== 'lobby') return
+    const rounds = Math.min(15, Math.max(1, Math.round(qualifierRounds)))
+    this.config = { ...this.config, qualifierRounds: rounds }
+    this.state.config = this.config
+    this.state.challenge = true
+    this.state.rounds = []
+    this.state.leaderboard = null
+    this.log(`Challenge started \u2014 ${rounds} rounds, no bots`)
+    this.startQualifierRound(0)
   }
 
   // -------------------------------------------------------------- qualifier

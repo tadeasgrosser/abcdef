@@ -4,6 +4,7 @@ import type { BotDifficulty, PlayerId, SnippetCategory } from '../src/engine/typ
 
 interface Env {
   GAME_ROOM: DurableObjectNamespace
+  CHALLENGE_BOARD: DurableObjectNamespace
   ASSETS: Fetcher
 }
 
@@ -163,6 +164,9 @@ export class GameRoom {
       case 'setGameSetup':
         host.setGameSetup(call.rounds ?? 5, call.timerMs ?? 15000)
         break
+      case 'startChallenge':
+        host.startChallenge(call.rounds ?? 5)
+        break
       case 'rematch':
         host.rematch()
         break
@@ -170,6 +174,74 @@ export class GameRoom {
         host.reset()
         break
     }
+  }
+}
+
+interface ChallengeScore {
+  name: string
+  totalMs: number
+  misclicks: number
+  at: number
+}
+
+const CHALLENGE_ROUNDS = new Set([5, 10, 15])
+
+/**
+ * One global Durable Object holding the persistent solo-challenge
+ * leaderboards (top 25 per round count), independent of game rooms.
+ */
+export class ChallengeBoard {
+  private readonly ctx: DurableObjectState
+
+  constructor(ctx: DurableObjectState) {
+    this.ctx = ctx
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    const url = new URL(request.url)
+    if (url.pathname.endsWith('/board')) {
+      const rounds = Number(url.searchParams.get('rounds') ?? '5')
+      if (!CHALLENGE_ROUNDS.has(rounds)) {
+        return new Response('Invalid rounds', { status: 400 })
+      }
+      return Response.json({ entries: await this.read(rounds) })
+    }
+    if (url.pathname.endsWith('/score') && request.method === 'POST') {
+      let body: { rounds?: number; name?: string; totalMs?: number; misclicks?: number }
+      try {
+        body = (await request.json()) as typeof body
+      } catch {
+        return new Response('Invalid JSON', { status: 400 })
+      }
+      const rounds = Number(body.rounds)
+      if (!CHALLENGE_ROUNDS.has(rounds)) {
+        return new Response('Invalid rounds', { status: 400 })
+      }
+      const name = Array.from(String(body.name ?? ''))
+        .filter((ch) => ch.charCodeAt(0) >= 32)
+        .join('')
+        .trim()
+        .slice(0, 20)
+      const totalMs = Math.round(Number(body.totalMs))
+      const misclicks = Math.round(Number(body.misclicks))
+      if (!name || !Number.isFinite(totalMs) || totalMs < 0 || totalMs > 600000) {
+        return new Response('Invalid score', { status: 400 })
+      }
+      if (!Number.isFinite(misclicks) || misclicks < 0 || misclicks > 500) {
+        return new Response('Invalid misclicks', { status: 400 })
+      }
+      const entries = await this.read(rounds)
+      entries.push({ name, totalMs, misclicks, at: Date.now() })
+      entries.sort((a, b) => a.totalMs - b.totalMs || a.misclicks - b.misclicks)
+      const top = entries.slice(0, 25)
+      await this.ctx.storage.put(`board:${rounds}`, top)
+      return Response.json({ entries: top })
+    }
+    return new Response('Not found', { status: 404 })
+  }
+
+  private async read(rounds: number): Promise<ChallengeScore[]> {
+    return (await this.ctx.storage.get<ChallengeScore[]>(`board:${rounds}`)) ?? []
   }
 }
 
@@ -183,6 +255,10 @@ export default {
       }
       const id = env.GAME_ROOM.idFromName(code)
       return env.GAME_ROOM.get(id).fetch(request)
+    }
+    if (url.pathname.startsWith('/api/challenge/')) {
+      const id = env.CHALLENGE_BOARD.idFromName('global')
+      return env.CHALLENGE_BOARD.get(id).fetch(request)
     }
     if (url.pathname.startsWith('/api/')) {
       return new Response('Not found', { status: 404 })
