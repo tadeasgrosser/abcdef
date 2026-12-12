@@ -12,6 +12,53 @@ import { fmtSec, isSoloRun, name, stageLabel } from '../lib'
 import { t } from '../i18n'
 import { LiveMatchCard, MatchFeedbackScreen } from './MatchScreens'
 import { TeacherReport } from './TeacherReport'
+import { readArchive, type ArchiveEntry } from '../archive'
+
+function TournamentHistory() {
+  const [open, setOpen] = useState(false)
+  const [entries] = useState<ArchiveEntry[]>(() => readArchive())
+
+  return (
+    <Panel className="p-4">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center justify-between text-left"
+      >
+        <SectionTitle>{t('Tournament history', 'Historie turnajů')}</SectionTitle>
+        <span className="text-xs text-slate-500">{open ? '▲' : '▼'}</span>
+      </button>
+      {open &&
+        (entries.length === 0 ? (
+          <p className="mt-3 text-xs text-slate-500">
+            {t(
+              'Finished tournaments on this device are saved here.',
+              'Dokončené turnaje z tohoto zařízení se ukládají sem.',
+            )}
+          </p>
+        ) : (
+          <div className="mt-3 space-y-1.5">
+            {entries.map((entry, i) => (
+              <div
+                key={`${entry.at}-${i}`}
+                className="flex flex-wrap items-center justify-between gap-x-3 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-xs"
+              >
+                <span className="text-slate-400">
+                  {new Date(entry.at).toLocaleString()} · {entry.roomCode}
+                </span>
+                <span className="text-slate-300">
+                  🏆 <span className="font-bold text-amber-300">{entry.champion}</span>
+                  {' · '}
+                  {entry.playerCount} {t('players', 'hráčů')}
+                  {entry.top3.length > 1 && ` · ${entry.top3.join(' › ')}`}
+                </span>
+              </div>
+            ))}
+          </div>
+        ))}
+    </Panel>
+  )
+}
 
 function forceLabel(state: TournamentState): string {
   switch (state.stage) {
@@ -43,6 +90,18 @@ export function HostPanel({
 }) {
   const stage = state.stage
   const [zoomed, setZoomed] = useState(false)
+  const [linkCopied, setLinkCopied] = useState(false)
+
+  const copyJoinLink = () => {
+    const link = `${location.origin}/?code=${state.roomCode}`
+    navigator.clipboard
+      ?.writeText(link)
+      .then(() => {
+        setLinkCopied(true)
+        window.setTimeout(() => setLinkCopied(false), 1600)
+      })
+      .catch(() => {})
+  }
 
   return (
     <div className="space-y-4 rise">
@@ -100,6 +159,13 @@ export function HostPanel({
             <p className="text-center text-xs text-slate-500">
               {t('Students scan this (or enter the code manually) — the code is pre-filled for them. Click the code or QR to enlarge.', 'Studenti to naskenují (nebo zadají kód ručně) — kód je předvyplněný. Klikni na kód nebo QR pro zvětšení.')}
             </p>
+            <button
+              type="button"
+              onClick={copyJoinLink}
+              className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-white/10"
+            >
+              {linkCopied ? t('✓ Link copied!', '✓ Odkaz zkopírován!') : t('🔗 Copy join link', '🔗 Zkopírovat odkaz na hru')}
+            </button>
           </div>
         )}
       </Panel>
@@ -260,6 +326,8 @@ export function HostPanel({
           ))}
         </div>
       </Panel>
+
+      <TournamentHistory />
     </div>
   )
 }

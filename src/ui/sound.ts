@@ -26,6 +26,15 @@ function ensureCtx(): AudioContext | null {
   return ctx
 }
 
+function vibrate(pattern: number | number[]): void {
+  if (muted) return
+  try {
+    navigator.vibrate?.(pattern)
+  } catch {
+    /* haptics unsupported */
+  }
+}
+
 function tone(
   freq: number,
   durationMs: number,
@@ -54,14 +63,17 @@ export const sfx = {
     tone(880, 70, 'square', 0.06)
   },
   zap(): void {
+    vibrate(25)
     tone(440, 160, 'sawtooth', 0.1, 0, 1320)
     tone(1760, 120, 'sine', 0.08, 60)
   },
   buzz(): void {
+    vibrate(60)
     tone(160, 180, 'square', 0.09)
     tone(120, 200, 'square', 0.07, 30)
   },
   fanfare(): void {
+    vibrate([60, 60, 120])
     const notes = [523, 659, 784, 1047, 1319]
     notes.forEach((f, i) => tone(f, 220, 'triangle', 0.12, i * 130))
     tone(2093, 500, 'sine', 0.1, notes.length * 130)

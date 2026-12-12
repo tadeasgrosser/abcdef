@@ -39,6 +39,15 @@ body {
   animation: live-pulse 1s ease-in-out infinite;
 }
 
+@keyframes timer-urgent {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.timer-urgent {
+  animation: timer-urgent 0.4s ease-in-out infinite;
+}
+
 ::-webkit-scrollbar {
   height: 8px;
   width: 8px;

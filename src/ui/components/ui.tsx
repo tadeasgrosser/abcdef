@@ -89,11 +89,16 @@ export function TimerBar({
 }) {
   const ratio = Math.max(0, Math.min(1, remainingMs / totalMs))
   const danger = ratio < 0.33
+  const urgent = remainingMs <= 3000 && remainingMs > 0
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+    <div
+      className={`h-2 w-full overflow-hidden rounded-full bg-white/10 ${
+        urgent ? 'timer-urgent' : ''
+      }`}
+    >
       <div
         className={`h-full rounded-full transition-[width] duration-100 ${
-          danger ? 'bg-rose-500' : 'bg-cyan-400'
+          urgent ? 'bg-rose-400' : danger ? 'bg-rose-500' : 'bg-cyan-400'
         }`}
         style={{ width: `${ratio * 100}%` }}
       />

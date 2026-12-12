@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGame } from './ui/useGame'
 import { useSoundFx } from './ui/useSoundFx'
 import { isMuted, toggleMuted } from './ui/sound'
@@ -10,10 +10,12 @@ import { Chip } from './ui/components/ui'
 import { getLang, setLang, subscribeLang, type Lang } from './ui/i18n'
 import { getTheme, setTheme, subscribeTheme, type Theme } from './ui/theme'
 import { stageLabel } from './ui/lib'
+import { appendArchive, hasRecentArchive } from './ui/archive'
 import { JoinScreen } from './ui/screens/JoinScreen'
 import { LandingScreen } from './ui/screens/LandingScreen'
 import { SoloChoiceScreen } from './ui/screens/SoloChoiceScreen'
 import { LeaderboardPageScreen } from './ui/screens/LeaderboardPageScreen'
+import { PracticeScreen } from './ui/screens/PracticeScreen'
 import { ChallengeSetupScreen } from './ui/screens/ChallengeSetupScreen'
 import { ChallengeResultScreen } from './ui/screens/ChallengeResultScreen'
 import { HostSetupScreen } from './ui/screens/HostSetupScreen'
@@ -95,6 +97,7 @@ export default function App() {
     | 'host-setup'
     | 'challenge-setup'
     | 'leaderboard-page'
+    | 'practice'
     | 'app'
   >('landing')
   const [purpose, setPurpose] = useState<Purpose>(null)
@@ -105,6 +108,25 @@ export default function App() {
   useEffect(() => subscribeTheme(() => setThemeState(getTheme())), [])
   const state = useGame(conn)
   useSoundFx(state)
+  const archivedRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!state || purpose !== 'host' || state.stage !== 'champion' || !state.champion) return
+    const championName = state.players[state.champion]?.name
+    if (!championName || hasRecentArchive(state.roomCode, championName)) return
+    const key = `${state.roomCode}:${state.champion}`
+    if (archivedRef.current === key) return
+    archivedRef.current = key
+    appendArchive({
+      at: Date.now(),
+      roomCode: state.roomCode,
+      champion: championName,
+      playerCount: state.joinOrder.filter((id) => !state.players[id].isBot).length,
+      top3: (state.leaderboard ?? [])
+        .slice(0, 3)
+        .map((entry) => state.players[entry.playerId]?.name ?? '?'),
+    })
+  }, [state, purpose])
 
   const startHost = () => {
     const { conn: next } = newRoomConnection()
@@ -118,6 +140,12 @@ export default function App() {
     setPurpose(null)
     setConn(null)
     setEntry('solo-choice')
+  }
+
+  const startPractice = () => {
+    setPurpose(null)
+    setConn(null)
+    setEntry('practice')
   }
 
   const startLeaderboard = () => {
@@ -243,11 +271,14 @@ export default function App() {
               onPlay={startPlay}
               onSolo={startSolo}
               onLeaderboard={startLeaderboard}
+              onPractice={startPractice}
             />
           ) : entry === 'solo-choice' ? (
             <SoloChoiceScreen onTournament={chooseTournament} onChallenge={chooseChallenge} />
           ) : entry === 'leaderboard-page' ? (
             <LeaderboardPageScreen />
+          ) : entry === 'practice' ? (
+            <PracticeScreen />
           ) : entry === 'challenge-setup' ? (
             conn ? (
               <ChallengeSetupScreen onStart={continueChallenge} />
